@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>शुभ निमंत्रण - शाही डिजिटल कार्ड मेकर</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Tiro+Devanagari+Hindi:ital@0;1&family=Yatra+One&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #5c0a18;
+            --bg-secondary: #800020;
+            --gold: #f5d061;
+            --gold-dark: #c59b27;
+            --text-light: #fff8e7;
+            --card-bg: #fffdf7;
+            --card-text: #4a0410;
+            --card-border: #d4af37;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Tiro Devanagari Hindi', serif;
+            background: linear-gradient(135deg, #2b030a 0%, #5c0a18 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 2px solid var(--gold);
+            position: relative;
+        }
+        header h1 {
+            font-family: 'Rozha One', serif;
+            font-size: 2.2rem;
+            color: var(--gold);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+        }
+        .music-btn {
+            position: absolute;
+            right: 20px;
+            top: 22px;
+            background: var(--gold);
+            color: #3b040e;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 15px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+            .music-btn { position: static; margin-top: 10px; }
+        }
+
+        .editor-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(245, 208, 97, 0.4);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .section-title {
+            color: var(--gold);
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed rgba(245, 208, 97, 0.4);
+            padding-bottom: 5px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .full-width { grid-column: span 2; }
+        label {
+            display: block;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+            color: #ffecb3;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--gold-dark);
+            background: rgba(255, 255, 255, 0.95);
+            color: #222;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+        textarea { resize: vertical; height: 70px; }
+
+        .theme-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .theme-pill {
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--gold);
+            cursor: pointer;
+            font-size: 0.9rem;
+            background: rgba(0,0,0,0.3);
+            color: white;
+            transition: 0.3s;
+        }
+        .theme-pill.active, .theme-pill:hover {
+            background: var(--gold);
+            color: #3b040e;
+            font-weight: bold;
+        }
+
+        .preview-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #invitation-card {
+            width: 100%;
+            max-width: 450px;
+            background-color: var(--card-bg);
+            color: var(--card-text);
+            border: 12px double var(--card-border);
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            position: relative;
+            background-image: radial-gradient(circle at center, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+            transition: all 0.4s ease;
+        }
+        .card-mantra {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--card-border);
+            margin-bottom: 8px;
+        }
+        .card-symbol {
+            font-size: 2.2rem;
+            margin: 5px 0;
+        }
+        .card-event-title {
+            font-family: 'Yatra One', cursive;
+            font-size: 2rem;
+            color: var(--card-text);
+            margin: 5px 0;
+            letter-spacing: 1px;
+        }
+        .divider {
+            color: var(--card-border);
+            font-size: 1.2rem;
+            margin: 8px 0;
+        }
+        .card-photo {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--card-border);
+            margin: 10px auto;
+            display: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .couple-names {
+            font-family: 'Rozha One', serif;
+            font-size: 2.1rem;
+            margin: 10px 0;
+            line-height: 1.2;
+        }
+        .heart-icon {
+            color: #d32f2f;
+            font-size: 1.5rem;
+            margin: 0 8px;
+        }
+        .card-message {
+            font-size: 1.05rem;
+            line-height: 1.5;
+            margin: 12px 0;
+            padding: 0 10px;
+        }
+        .details-box {
+            background: rgba(212, 175, 55, 0.12);
+            border-top: 1px solid var(--card-border);
+            border-bottom: 1px solid var(--card-border);
+            padding: 12px;
+            margin: 15px 0;
+            font-size: 1.05rem;
+        }
+        .details-box p { margin: 5px 0; }
+        .host-name {
+            font-weight: bold;
+            font-size: 1.15rem;
+            margin-top: 12px;
+        }
+        .qr-section {
+            margin-top: 15px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        #qrcode-box {
+            border: 2px solid var(--card-border);
+            padding: 5px;
+            background: white;
+            display: inline-block;
+            border-radius: 6px;
+        }
+        #qrcode-box img, #qrcode-box canvas {
+            display: block;
+            margin: 0 auto;
+        }
+        .qr-section span {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            font-weight: bold;
+            opacity: 0.9;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 450px;
+        }
+        .btn {
+            flex: 1;
+            min-width: 130px;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.2s;
+            font-family: inherit;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-whatsapp { background: #25D366; color: white; }
+        .btn-download { background: var(--gold); color: #3b040e; }
+        .btn-print { background: #ffffff; color: #333; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #invitation-card, #invitation-card * { visibility: visible; }
+            #invitation-card {
+                position: absolute;
+                left: 50%;
+                top: 20px;
+                transform: translateX(-50%);
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>॥ शुभ निमंत्रण ॥</h1>
+    <p>अपनी खुशियों का शाही डिजिटल कार्ड बनाएं और सीधा फोटो के रूप में WhatsApp पर भेजें</p>
+    <button class="music-btn" id="musicToggle" onclick="toggleMusic()">🔇 संगीत चलाएँ</button>
+</header>
+
+<div class="container">
+    <div class="editor-panel">
+        <div class="section-title">1. धर्म और कार्ड थीम चुनें</div>
+        <div class="theme-options">
+            <button class="theme-pill active" onclick="setTheme('hindu', this)">🪔 हिंदू (मरून-गोल्ड)</button>
+            <button class="theme-pill" onclick="setTheme('muslim', this)">☪ मुस्लिम (हरा-गोल्ड)</button>
+            <button class="theme-pill" onclick="setTheme('sikh', this)">ੴ सिख (नेवी-गोल्ड)</button>
+            <button class="theme-pill" onclick="setTheme('christian', this)">✝ ईसाई (रॉयल व्हाइट)</button>
+            <button class="theme-pill" onclick="setTheme('royal', this)">👑 डार्क रॉयल</button>
+        </div>
+
+        <div class="section-title">2. कार्यक्रम का विवरण भरें</div>
+        <div class="form-grid">
+            <div>
+                <label>कार्यक्रम चुनें</label>
+                <select id="eventType" onchange="updateCard()">
+                    <option value="शुभ विवाह निमंत्रण">शादी / विवाह</option>
+                    <option value="सगाई समारोह">सगाई (Engagement)</option>
+                    <option value="हल्दी एवं मेहंदी समारोह">हल्दी / मेहंदी</option>
+                    <option value="जन्मदिन निमंत्रण">जन्मदिन (Birthday)</option>
+                    <option value="गृह प्रवेश निमंत्रण">गृह प्रवेश</option>
+                    <option value="मुंडन संस्कार">मुंडन संस्कार</option>
+                    <option value="शुभ उद्घाटन समारोह">दुकान / ऑफिस उद्घाटन</option>
+                </select>
+            </div>
+            <div>
+                <label>आयोजक / परिवार का नाम</label>
+                <input type="text" id="hostName" value="सैनी परिवार" oninput="updateCard()">
+            </div>
+
+            <div>
+                <label>पहला नाम (वर / मुख्य व्यक्ति)</label>
+                <input type="text" id="name1" value="राहुल" oninput="updateCard()">
+            </div>
+            <div>
+                <label>दूसरा नाम (वधू - वैकल्पिक)</label>
+                <input type="text" id="name2" value="प्रिया" placeholder="खाली छोड़ें यदि लागू न हो" oninput="updateCard()">
+            </div>
+
+            <div>
+                <label>कार्यक्रम की तारीख</label>
+                <input type="text" id="eventDate" value="15 फरवरी 2027" oninput="updateCard()">
+            </div>
+            <div>
+                <label>शुभ समय</label>
+                <input type="text" id="eventTime" value="शाम 7:00 बजे" oninput="updateCard()">
+            </div>
+
+            <div class="full-width">
+                <label>कार्यक्रम का स्थान / पूरा पता</label>
+                <input type="text" id="eventVenue" value="रॉयल गार्डन, सहारनपुर (उ.प्र.)" oninput="updateCard()">
+            </div>
+
+            <div class="full-width">
+                <label>निमंत्रण संदेश / शायरी</label>
+                <textarea id="eventMessage" oninput="updateCard()">दो परिवारों के मिलन एवं प्रेम के पावन बंधन में सपरिवार पधारकर हमें अपना आशीर्वाद एवं स्नेह प्रदान करें।</textarea>
+            </div>
+
+            <div>
+                <label>फोटो लगाएं (वैकल्पिक)</label>
+                <input type="file" id="photoInput" accept="image/*" onchange="loadPhoto(event)">
+            </div>
+            <div>
+                <label>Google Maps लिंक या पता (QR कोड के लिए)</label>
+                <input type="text" id="mapLink" placeholder="मैप लिंक या जगह का नाम डालें..." oninput="updateQR()">
+            </div>
+        </div>
+    </div>
+
+    <div class="preview-panel">
+        <div id="invitation-card">
+            <div class="card-mantra" id="cardMantra">॥ श्री गणेशाय नमः ॥</div>
+            <div class="card-symbol" id="cardSymbol">🪔</div>
+            <div class="card-event-title" id="cardEventTitle">शुभ विवाह निमंत्रण</div>
+            <div class="divider">✦ ❖ ✦</div>
+
+            <img id="cardPhoto" class="card-photo" src="" alt="Photo">
+
+            <div class="couple-names" id="cardNames">
+                राहुल <span class="heart-icon">♥</span> प्रिया
+            </div>
+
+            <p class="card-message" id="cardMessage">
+                दो परिवारों के मिलन एवं प्रेम के पावन बंधन में सपरिवार पधारकर हमें अपना आशीर्वाद एवं स्नेह प्रदान करें।
+            </p>
+
+            <div class="details-box">
+                <p>📅 <strong>दिनांक:</strong> <span id="cardDate">15 फरवरी 2027</span></p>
+                <p>⏰ <strong>समय:</strong> <span id="cardTime">शाम 7:00 बजे</span></p>
+                <p>📍 <strong>स्थान:</strong> <span id="cardVenue">रॉयल गार्डन, सहारनपुर (उ.प्र.)</span></p>
+            </div>
+
+            <div class="host-name">
+                दर्शनाभिलाषी: <span id="cardHost">सैनी परिवार</span>
+            </div>
+            <div style="font-size: 0.9rem; margin-top: 5px; opacity: 0.85;">सप्रेम आमंत्रित • आपका आगमन हमारा सौभाग्य</div>
+
+            <div class="qr-section" id="qrSection">
+                <div id="qrcode-box"></div>
+                <span>लोकेशन के लिए QR स्कैन करें</span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-whatsapp" onclick="shareCardImageOnWhatsApp()">
+                📲 WhatsApp पर कार्ड भेजें
+            </button>
+            <button class="btn btn-download" onclick="downloadCardImage()">
+                🖼 फोटो सेव करें (PNG)
+            </button>
+            <button class="btn btn-print" onclick="window.print()">
+                📄 PDF / प्रिंट
+            </button>
+        </div>
+        <p id="statusMsg" style="margin-top: 10px; font-size: 0.9rem; color: #ffecb3; text-align: center;"></p>
+    </div>
+</div>
+
+<script>
+    function updateCard() {
+        document.getElementById('cardEventTitle').innerText = document.getElementById('eventType').value;
+        document.getElementById('cardHost').innerText = document.getElementById('hostName').value;
+        document.getElementById('cardDate').innerText = document.getElementById('eventDate').value;
+        document.getElementById('cardTime').innerText = document.getElementById('eventTime').value;
+        document.getElementById('cardVenue').innerText = document.getElementById('eventVenue').value;
+        document.getElementById('cardMessage').innerText = document.getElementById('eventMessage').value;
+
+        const n1 = document.getElementById('name1').value.trim();
+        const n2 = document.getElementById('name2').value.trim();
+        const namesEl = document.getElementById('cardNames');
+
+        if (n1 && n2) {
+            namesEl.innerHTML = `${n1} <span class="heart-icon">♥</span> ${n2}`;
+        } else {
+            namesEl.innerText = n1 || n2 || "आपका नाम";
+        }
+    }
+
+    const themes = {
+        hindu: {
+            mantra: "॥ श्री गणेशाय नमः ॥",
+            symbol: "🪔",
+            bg: "#fffdf7",
+            text: "#5c0a18",
+            border: "#d4af37"
+        },
+        muslim: {
+            mantra: "॥ बिस्मिल्लाहिर्रहमानिर्रहीम ॥",
+            symbol: "☪",
+            bg: "#f4fbf7",
+            text: "#0b4f2c",
+            border: "#c59b27"
+        },
+        sikh: {
+            mantra: "॥ ੴ सतिनाम श्री वाहेगुरु ॥",
+            symbol: "ੴ",
+            bg: "#f4f7fc",
+            text: "#0f2c59",
+            border: "#d4af37"
+        },
+        christian: {
+            mantra: "॥ प्रभु की असीम कृपा से ॥",
+            symbol: "✝",
+            bg: "#ffffff",
+            text: "#333333",
+            border: "#b89758"
+        },
+        royal: {
+            mantra: "॥ शुभ निमंत्रण ॥",
+            symbol: "👑",
+            bg: "#1a0b2e",
+            text: "#fff8e7",
+            border: "#f5d061"
+        }
+    };
+
+    function setTheme(themeKey, btn) {
+        document.querySelectorAll('.theme-pill').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+
+        const t = themes[themeKey];
+        const card = document.getElementById('invitation-card');
+        document.getElementById('cardMantra').innerText = t.mantra;
+        document.getElementById('cardSymbol').innerText = t.symbol;
+        card.style.backgroundColor = t.bg;
+        card.style.color = t.text;
+        card.style.borderColor = t.border;
+        document.getElementById('cardEventTitle').style.color = t.text;
+        document.getElementById('cardMantra').style.color = t.border;
+    }
+
+    function loadPhoto(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('cardPhoto');
+                img.src = e.target.result;
+                img.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // 100% Working Local QR Code Generator (Fixes image download & WhatsApp share issue)
+    function updateQR() {
+        const rawInput = document.getElementById('mapLink').value.trim();
+        const qrSection = document.getElementById('qrSection');
+        const qrBox = document.getElementById('qrcode-box');
+
+        if (!rawInput) {
+            qrSection.style.display = 'none';
+            qrBox.innerHTML = '';
+            return;
+        }
+
+        // If user types a place name instead of full URL, convert it to Google Maps search URL
+        let finalUrl = rawInput;
+        if (!/^https?:\/\//i.test(rawInput)) {
+            finalUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(rawInput);
+        }
+
+        qrBox.innerHTML = '';
+        qrSection.style.display = 'flex';
+
+        new QRCode(qrBox, {
+            text: finalUrl,
+            width: 90,
+            height: 90,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    }
+
+    async function shareCardImageOnWhatsApp() {
+        const status = document.getElementById('statusMsg');
+        status.innerText = "कार्ड की फोटो तैयार हो रही है, कृपया प्रतीक्षा करें...";
+
+        const cardElement = document.getElementById('invitation-card');
+        try {
+            const canvas = await html2canvas(cardElement, { scale: 2, useCORS: true });
+            canvas.toBlob(async (blob) => {
+                const file = new File([blob], "Shubh-Nimantran-Card.png", { type: "image/png" });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: 'शुभ निमंत्रण',
+                        text: 'सप्रेम निमंत्रण पत्र'
+                    });
+                    status.innerText = "कार्ड सफलतापूर्वक शेयर किया गया!";
+                } else {
+                    const link = document.createElement('a');
+                    link.download = 'Shubh-Nimantran-Card.png';
+                    link.href = canvas.toDataURL("image/png");
+                    link.click();
+
+                    status.innerText = "कार्ड फोटो डाउनलोड हो गई है! अब WhatsApp खुल रहा है, वहां से यह फोटो भेज दें।";
+                    setTimeout(() => {
+                        window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent("सप्रेम निमंत्रण! कृपया ऊपर भेजा गया निमंत्रण कार्ड देखें।"), "_blank");
+                    }, 1200);
+                }
+            }, "image/png");
+        } catch (err) {
+            status.innerText = "फोटो बनाने में समस्या आई। कृपया 'फोटो सेव करें' बटन का उपयोग करें।";
+        }
+    }
+
+    async function downloadCardImage() {
+        const cardElement = document.getElementById('invitation-card');
+        const canvas = await html2canvas(cardElement, { scale: 2, useCORS: true });
+        const link = document.createElement('a');
+        link.download = 'Shubh-Nimantran-Card.png';
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    }
+
+    let audioCtx = null;
+    let isPlaying = false;
+    let melodyInterval = null;
+
+    function toggleMusic() {
+        const btn = document.getElementById('musicToggle');
+        if (isPlaying) {
+            clearInterval(melodyInterval);
+            isPlaying = false;
+            btn.innerText = "🔇 संगीत चलाएँ";
+            return;
+        }
+
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        isPlaying = true;
+        btn.innerText = "🔊 संगीत बंद करें";
+
+        const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00];
+        let step = 0;
+
+        melodyInterval = setInterval(() => {
+            if (!isPlaying) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.7);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.75);
+            step++;
+        }, 650);
+    }
+</script>
+
+</body>
+</html>
