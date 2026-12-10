@@ -282,27 +282,43 @@
     </style>
 </head>
 <body>
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-    <meta charset="UTF-8">
-    <title>शुभ निमंत्रण - शाही डिजिटल कार्ड मेकर</title>
-    <!-- यहाँ आपका पुराना <style> और बाकी <head> कोड रहेगा -->
-</head>
+<!-- स्वागत पेज (5 सेकंड लोडिंग स्क्रीन) -->
+<div id="welcome-screen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:linear-gradient(135deg, #4a0404, #240000); color:#ffd700; display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:99999; text-align:center; font-family:sans-serif; transition:opacity 0.6s ease;">
+  <div style="font-size:50px; margin-bottom:10px;">🪔</div>
+  <p style="font-size:18px; letter-spacing:2px; margin:0; color:#ffecb3;">॥ श्री गणेशाय नमः ॥</p>
+  <h1 style="font-size:36px; margin:12px 0; text-shadow:0 2px 10px rgba(255,215,0,0.4);">॥ शुभ निमंत्रण ॥</h1>
+  <p style="font-size:16px; color:#f5deb3; margin-bottom:25px;">आपकी खुशियों का शाही डिजिटल कार्ड मेकर</p>
+  
+  <div style="width:240px; height:8px; background:rgba(255,255,255,0.2); border-radius:10px; overflow:hidden;">
+    <div id="welcome-bar" style="width:0%; height:100%; background:#ffd700; transition:width 5s linear;"></div>
+  </div>
+  <p id="welcome-timer" style="font-size:14px; margin-top:10px; color:#ffd700;">लोड हो रहा है... 5s</p>
+</div>
 
-<body>
-    <!-- 👇 बिल्कुल यहाँ (<body> के ठीक नीचे) नया वाला पूरा कोड पेस्ट करें 👇 -->
-    <div id="welcome-screen">
-        ... (पिछला पूरा स्वागत कोड यहाँ रहेगा) ...
-    </div>
-    <!-- 👆 यहाँ तक पेस्ट करें 👆 -->
+<script>
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+      document.getElementById('welcome-bar').style.width = '100%';
+    }, 50);
 
+    var sec = 5;
+    var timerEl = document.getElementById('welcome-timer');
+    var interval = setInterval(function() {
+      sec--;
+      if (sec > 0) {
+        timerEl.innerText = 'लोड हो रहा है... ' + sec + 's';
+      } else {
+        clearInterval(interval);
+        var screen = document.getElementById('welcome-screen');
+        screen.style.opacity = '0';
+        setTimeout(function() {
+          screen.style.display = 'none';
+        }, 600);
+      }
+    }, 1000);
+  });
+</script>
 
-    <!-- 👇 इसके नीचे आपका पुराना वेबसाइट वाला कोड पहले जैसा ही रहेगा 👇 -->
-    <h1>॥ शुभ निमंत्रण ॥</h1>
-    ...
-</body>
-</html>
 
 <header>
     <h1>॥ शुभ निमंत्रण ॥</h1>
