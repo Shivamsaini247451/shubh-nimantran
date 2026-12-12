@@ -282,6 +282,86 @@
     </style>
 </head>
 <body>
+    <!-- 1. डार्क मोड बटन और सर्च बार का डिज़ाइन (CSS) -->
+<style>
+  body {
+    background-color: #ffffff;
+    color: #222222;
+    font-family: sans-serif;
+    transition: 0.3s;
+  }
+  /* डार्क मोड चालू होने पर रंग */
+  body.dark-mode {
+    background-color: #121212;
+    color: #f1f1f1;
+  }
+  .top-controls {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+  }
+  #searchInput {
+    padding: 10px;
+    width: 250px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+  }
+  #darkModeBtn {
+    padding: 10px 15px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    background-color: #333;
+    color: #fff;
+  }
+  body.dark-mode #darkModeBtn {
+    background-color: #f1c40f;
+    color: #000;
+  }
+</style>
+
+<!-- 2. सर्च बार और डार्क मोड बटन -->
+<div class="top-controls">
+  <input type="text" id="searchInput" onkeyup="searchItems()" placeholder="यहाँ खोजें (Search)...">
+  <button id="darkModeBtn" onclick="toggleDarkMode()">🌙 डार्क मोड</button>
+</div>
+
+<!-- 3. उदाहरण के लिए आपकी वेबसाइट के कार्ड्स/आइटम (इन्हें अपने असली कंटेंट से बदलें) -->
+<div id="contentList">
+  <div class="search-item">शादी का निमंत्रण कार्ड (Wedding Card)</div>
+  <div class="search-item">जन्मदिन की शुभकामनाएं (Birthday Wish)</div>
+  <div class="search-item">दीपावली बधाई संदेश (Diwali Greeting)</div>
+</div>
+
+<!-- 4. दोनों फीचर्स को चलाने वाला जावास्क्रिप्ट (JavaScript) -->
+<script>
+  // डार्क मोड चालू/बंद करने का फंक्शन
+  function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+    const btn = document.getElementById("darkModeBtn");
+    if (document.body.classList.contains("dark-mode")) {
+      btn.innerText = "☀️ लाइट मोड";
+    } else {
+      btn.innerText = "🌙 डार्क मोड";
+    }
+  }
+
+  // सर्च करने का फंक्शन
+  function searchItems() {
+    let input = document.getElementById('searchInput').value.toLowerCase();
+    let items = document.getElementsByClassName('search-item');
+
+    for (let i = 0; i < items.length; i++) {
+      let text = items[i].innerText.toLowerCase();
+      if (text.includes(input)) {
+        items[i].style.display = "";
+      } else {
+        items[i].style.display = "none";
+      }
+    }
+  }
+</script>
+
 <!-- स्वागत पेज (5 सेकंड लोडिंग स्क्रीन) -->
 <div id="welcome-screen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:linear-gradient(135deg, #4a0404, #240000); color:#ffd700; display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:99999; text-align:center; font-family:sans-serif; transition:opacity 0.6s ease;">
   <div style="font-size:50px; margin-bottom:10px;">🪔</div>
