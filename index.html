@@ -767,39 +767,60 @@
     let isPlaying = false;
     let melodyInterval = null;
 
-    function toggleMusic() {
-        const btn = document.getElementById('musicToggle');
-        if (isPlaying) {
-            clearInterval(melodyInterval);
-            isPlaying = false;
-            btn.innerText = "🔇 संगीत चलाएँ";
-            return;
-        }
+       const tunes = {
+      wedding:  [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00], // शुभ विवाह धुन
+      bhajan:   [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63], // श्री कृष्ण / भक्ति धुन
+      birthday: [261.63, 261.63, 293.66, 261.63, 349.23, 329.63, 261.63, 392.00], // जन्मदिन धुन
+      festive:  [329.63, 392.00, 440.00, 523.25, 587.33, 523.25, 440.00, 392.00]  // उत्सव आनंद धुन
+    };
 
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        isPlaying = true;
-        btn.innerText = "🔊 संगीत बंद करें";
+    function startMelody() {
+      const btn = document.getElementById('musicToggle');
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
 
-        const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00];
-        let step = 0;
+      clearInterval(melodyInterval);
+      isPlaying = true;
+      if (btn) btn.innerText = "🔇 संगीत बंद करें";
 
-        melodyInterval = setInterval(() => {
-            if (!isPlaying) return;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
+      const selectedTune = document.getElementById("tuneSelect") ? document.getElementById("tuneSelect").value : "wedding";
+      const notes = tunes[selectedTune] || tunes.wedding;
+      let step = 0;
 
-            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.7);
+      melodyInterval = setInterval(() => {
+        if (!isPlaying) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
 
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.75);
-            step++;
-        }, 650);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.7);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.7);
+        step++;
+      }, 600);
     }
+
+    function toggleMusic() {
+      const btn = document.getElementById('musicToggle');
+      if (isPlaying) {
+        clearInterval(melodyInterval);
+        isPlaying = false;
+        if (btn) btn.innerText = "🎵 संगीत चलाएँ";
+      } else {
+        startMelody();
+      }
+    }
+
+    function changeTune() {
+      startMelody(); // बॉक्स से धुन बदलते ही नई आवाज़ तुरंत बजने लगेगी
+    }
+
 </script>
 <footer style="text-align:center; padding:15px; color:#f5d061; font-size:0.95rem;">Developed by <strong>Shivam Saini</strong></footer>
 <script defer src="/_vercel/insights/script.js"></script>
