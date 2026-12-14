@@ -488,14 +488,15 @@
                 <input type="text" id="hostName" value="सैनी परिवार" oninput="updateCard()">
             </div>
 
-            <div>
-                <label>पहला नाम (वर / मुख्य व्यक्ति)</label>
-                <input type="text" id="name1" value="राहुल" oninput="updateCard()">
-            </div>
-            <div>
-                <label>दूसरा नाम (वधू - वैकल्पिक)</label>
-                <input type="text" id="name2" value="प्रिया" placeholder="खाली छोड़ें यदि लागू न हो" oninput="updateCard()">
-            </div>
+                    <div>
+          <label id="labelName1">पहला नाम (वर / मुख्य व्यक्ति)</label>
+          <input type="text" id="name1" value="राहुल" oninput="updateCard()">
+        </div>
+        <div id="boxName2">
+          <label>दूसरा नाम (वधू - वैकल्पिक)</label>
+          <input type="text" id="name2" value="प्रिया" placeholder="खाली छोड़ें यदि लागू न हो" oninput="updateCard()">
+        </div>
+
 
             <div>
                 <label>कार्यक्रम की तारीख</label>
@@ -799,35 +800,64 @@
     <script>
   document.body.classList.add('fullscreen-mode');
 
-  const religionEvents = {
+   const religionEvents = {
     hindu: [
       { label: "शादी / विवाह (Wedding)", val: "शुभ विवाह निमंत्रण" },
-      { label: "सगाई / तिलक", val: "सगाई समारोह" },
+      { label: "सगाई / तिलक (Engagement)", val: "सगाई समारोह" },
       { label: "हल्दी / मेहंदी समारोह", val: "हल्दी एवं मेहंदी समारोह" },
-      { label: "गृह प्रवेश", val: "गृह प्रवेश निमंत्रण" },
+      { label: "शादी की सालगिरह (Anniversary)", val: "शादी की सालगिरह" },
+      { label: "जन्मदिन (Birthday)", val: "जन्मदिन निमंत्रण" },
+      { label: "गृह प्रवेश (Griha Pravesh)", val: "गृह प्रवेश निमंत्रण" },
+      { label: "नामकरण संस्कार", val: "नामकरण संस्कार" },
       { label: "मुंडन संस्कार", val: "मुंडन संस्कार" },
-      { label: "दीपावली मिलन", val: "दीपावली स्नेह मिलन" }
+      { label: "दुकान / ऑफिस उद्घाटन", val: "शुभ उद्घाटन समारोह" },
+      { label: "श्री कृष्ण जन्माष्टमी", val: "श्री कृष्ण जन्माष्टमी महोत्सव" },
+      { label: "राधा अष्टमी उत्सव", val: "राधा अष्टमी महोत्सव" },
+      { label: "गोवर्धन पूजा एवं अन्नकूट", val: "गोवर्धन पूजा एवं अन्नकूट" },
+      { label: "श्रीमद् भागवत कथा", val: "श्रीमद् भागवत कथा सप्ताह" },
+      { label: "सत्यनारायण कथा एवं पूजा", val: "श्री सत्यनारायण कथा एवं पूजा" },
+      { label: "सुंदरकांड / रामायण पाठ", val: "सुंदरकांड एवं रामायण पाठ" },
+      { label: "माता की चौकी / जागरण", val: "माता की चौकी एवं जागरण" },
+      { label: "भंडारा निमंत्रण", val: "भंडारा एवं प्रसाद वितरण" },
+      { label: "दीपावली बधाई / पूजन", val: "दीपावली एवं लक्ष्मी पूजन" },
+      { label: "होली मिलन समारोह", val: "होली मिलन समारोह" },
+      { label: "नवरात्रि / दुर्गा पूजा", val: "नवरात्रि एवं दुर्गा पूजा" },
+      { label: "रक्षाबंधन पर्व", val: "रक्षाबंधन शुभकामनाएं" },
+      { label: "महाशिवरात्रि पर्व", val: "महाशिवरात्रि महोत्सव" },
+      { label: "रामनवमी / हनुमान जयंती", val: "रामनवमी एवं हनुमान जयंती" },
+      { label: "गणेश चतुर्थी महोत्सव", val: "गणेश चतुर्थी महोत्सव" },
+      { label: "छठ पूजा महापर्व", val: "छठ पूजा महापर्व" }
     ],
     muslim: [
-      { label: "निकाह (Nikah)", val: "दावत-ए-निकाह" },
-      { label: "वलीमा (Walima)", val: "दावत-ए-वलीमा" },
-      { label: "ईद मिलन", val: "ईद मिलन समारोह" },
-      { label: "अक़ीक़ा (Aqiqah)", val: "अक़ीक़ा समारोह" }
+      { label: "ईद-उल-फितर (मीठी ईद)", val: "ईद-उल-फितर मुबारक" },
+      { label: "ईद-उल-अजहा (बकरीद)", val: "ईद-उल-अजहा मुबारक" },
+      { label: "रमज़ान / इफ़्तार दावत", val: "दावत-ए-इफ़्तार (रमज़ान)" },
+      { label: "ईद-मिलाद-उन-नबी", val: "ईद-मिलाद-उन-नबी" },
+      { label: "निकाह एवं वलीमा दावत", val: "दावत-ए-वलीमा / निकाह" },
+      { label: "अक़ीक़ा समारोह", val: "अक़ीक़ा समारोह निमंत्रण" }
     ],
     sikh: [
-      { label: "आनंद कारज (विवाह)", val: "आनंद कारज निमंत्रण" },
-      { label: "अखंड पाठ साहिब", val: "श्री अखंड पाठ साहिब" },
-      { label: "गुरुपर्व / लंगर", val: "गुरुपर्व समागम" }
+      { label: "गुरु नानक जयंती / गुरुपर्व", val: "श्री गुरु नानक देव जी प्रकाश पर्व" },
+      { label: "गुरु गोबिंद सिंह जयंती", val: "श्री गुरु गोबिंद सिंह जी प्रकाश पर्व" },
+      { label: "बैसाखी एवं खालसा दिवस", val: "बैसाखी उत्सव निमंत्रण" },
+      { label: "लोहड़ी उत्सव", val: "लोहड़ी उत्सव निमंत्रण" },
+      { label: "अखंड पाठ साहिब एवं लंगर", val: "श्री अखंड पाठ साहिब एवं लंगर" },
+      { label: "आनंद कारज (सिख विवाह)", val: "आनंद कारज निमंत्रण" }
     ],
     christian: [
-      { label: "वेडिंग (Wedding)", val: "शुभ विवाह (Wedding)" },
-      { label: "बैपटिज्म (Baptism)", val: "बैपटिज्म समारोह" },
-      { label: "क्रिसमस पार्टी", val: "क्रिसमस मिलन" }
+      { label: "क्रिसमस (Merry Christmas)", val: "क्रिसमस पर्व समारोह" },
+      { label: "ईस्टर संडे (Easter)", val: "ईस्टर संडे समारोह" },
+      { label: "बपतिस्मा समारोह (Baptism)", val: "बपतिस्मा समारोह निमंत्रण" },
+      { label: "ईसाई विवाह समारोह", val: "शुभ विवाह समारोह" }
     ],
     royal: [
-      { label: "शाही विवाह", val: "शाही विवाह निमंत्रण" },
-      { label: "रिसेप्शन पार्टी", val: "भव्य रिसेप्शन" },
-      { label: "जन्मदिन समारोह", val: "जन्मदिन निमंत्रण" }
+      { label: "शादी / विवाह (Wedding)", val: "शुभ विवाह निमंत्रण" },
+      { label: "सगाई / तिलक (Engagement)", val: "सगाई समारोह" },
+      { label: "शादी की सालगिरह (Anniversary)", val: "शादी की सालगिरह" },
+      { label: "जन्मदिन (Birthday)", val: "जन्मदिन निमंत्रण" },
+      { label: "दुकान / ऑफिस उद्घाटन", val: "शुभ उद्घाटन समारोह" },
+      { label: "नववर्ष (Happy New Year)", val: "नववर्ष अभिनंदन समारोह" },
+      { label: "विदाई / सम्मान समारोह", val: "सम्मान एवं विदाई समारोह" }
     ]
   };
 
@@ -855,13 +885,34 @@
       const btn = document.createElement('button');
       btn.className = 'theme-pill';
       btn.innerText = item.label;
-      btn.onclick = function() {
+            btn.onclick = function() {
         const selectBox = document.getElementById('eventType');
         selectBox.innerHTML = `<option value="${item.val}" selected>${item.label}</option>`;
+
+        // चेक करें कि कार्यक्रम शादी/सगाई वाला है या कोई अन्य (मुंडन, गृह प्रवेश, त्योहार आदि)
+               const isCoupleEvent = item.val.includes("विवाह") || item.val.includes("निकाह") || item.val.includes("सगाई") || item.val.includes("सालगिरह") || item.val.includes("आनंद कारज") || item.val.includes("Wedding");
+
+        const box2 = document.getElementById('boxName2');
+        const label1 = document.getElementById('labelName1');
+        const input2 = document.getElementById('name2');
+
+        if (isCoupleEvent) {
+          // शादी या सगाई के लिए दोनों नाम दिखाएं
+          if (box2) box2.style.display = 'block';
+          if (label1) label1.innerText = 'वर का नाम (पहला नाम)';
+          if (input2 && input2.value === '') input2.value = 'प्रिया';
+        } else {
+          // मुंडन, गृह प्रवेश, त्योहार आदि के लिए दूसरा नाम छिपा दें और खाली कर दें
+          if (box2) box2.style.display = 'none';
+          if (input2) input2.value = ''; 
+          if (label1) label1.innerText = 'बच्चे / मुख्य व्यक्ति का नाम';
+        }
+
         if (typeof updateCard === "function") {
           updateCard();
         }
         goWizardStep('step-main-details');
+
       };
       listContainer.appendChild(btn);
     });
