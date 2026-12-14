@@ -397,6 +397,13 @@
       }
     }, 1000);
   });
+    <style>
+  .wizard-step { display: none; }
+  .wizard-step.active { display: block; }
+  #eventTypeBox { display: none; }
+</style>
+
+
 </script>
 
 
@@ -408,89 +415,42 @@
 
 <div class="container">
     <div class="editor-panel">
-        <div class="section-title">1. धर्म और कार्ड थीम चुनें</div>
-        <div class="theme-options">
-            <button class="theme-pill active" onclick="setTheme('hindu', this)">🪔 हिंदू (मरून-गोल्ड)</button>
-            <button class="theme-pill" onclick="setTheme('muslim', this)">☪ मुस्लिम (हरा-गोल्ड)</button>
-            <button class="theme-pill" onclick="setTheme('sikh', this)">ੴ सिख (नेवी-गोल्ड)</button>
-            <button class="theme-pill" onclick="setTheme('christian', this)">✝ ईसाई (रॉयल व्हाइट)</button>
-            <button class="theme-pill" onclick="setTheme('royal', this)">👑 डार्क रॉयल</button>
-        </div>
+          <!-- पेज 1: केवल धर्म और कार्ड थीम चुनने का पेज -->
+  <div id="step-religion" class="wizard-step active">
+    <div class="section-title">1. धर्म और कार्ड थीम चुनें</div>
+    <div class="theme-options">
+      <button class="theme-pill" onclick="chooseReligion('hindu', this)">🪔 हिंदू (मरून-गोल्ड)</button>
+      <button class="theme-pill" onclick="chooseReligion('muslim', this)">☪ मुस्लिम (हरा-गोल्ड)</button>
+      <button class="theme-pill" onclick="chooseReligion('sikh', this)">ੴ सिख (नेवी-गोल्ड)</button>
+      <button class="theme-pill" onclick="chooseReligion('christian', this)">✝ ईसाई (रॉयल व्हाइट)</button>
+      <button class="theme-pill" onclick="chooseReligion('royal', this)">👑 डार्क रॉयल</button>
+    </div>
+  </div>
 
-        <div class="section-title">2. कार्यक्रम का विवरण भरें</div>
-        <div class="form-grid">
-            <div>
-                <label>कार्यक्रम चुनें</label>
-                <select id="eventType" onchange="updateCard()">
-  <!-- 1. पारिवारिक व मांगलिक शुभ काम (पुराने + नए) -->
-  <optgroup label="🌸 पारिवारिक एवं मांगलिक उत्सव">
-    <option value="शुभ विवाह निमंत्रण">शादी / विवाह (Wedding)</option>
-    <option value="सगाई समारोह">सगाई / तिलक (Engagement)</option>
-    <option value="हल्दी एवं मेहंदी समारोह">हल्दी / मेहंदी समारोह</option>
-    <option value="शादी की सालगिरह">शादी की सालगिरह (Anniversary)</option>
-    <option value="जन्मदिन निमंत्रण">जन्मदिन (Birthday)</option>
-    <option value="गृह प्रवेश निमंत्रण">गृह प्रवेश (Griha Pravesh)</option>
-    <option value="नामकरण संस्कार">नामकरण संस्कार</option>
-    <option value="मुंडन संस्कार">मुंडन संस्कार</option>
-    <option value="शुभ उद्घाटन समारोह">दुकान / ऑफिस उद्घाटन</option>
-  </optgroup>
+  <!-- पेज 2: केवल चुने गए धर्म के त्योहारों का पेज -->
+  <div id="step-festival" class="wizard-step">
+    <div class="section-title">2. त्योहार / कार्यक्रम चुनें</div>
+    <div id="religionFestivalsList" class="theme-options"></div>
+    <br>
+    <button class="theme-pill" onclick="goWizardStep('step-religion')">⬅ धर्म बदलें</button>
+  </div>
 
-  <!-- 2. श्री कृष्ण एवं धार्मिक कथा-पूजन -->
-  <optgroup label="🪔 हिंदू पर्व एवं श्री कृष्ण उत्सव">
-    <option value="श्री कृष्ण जन्माष्टमी महोत्सव">श्री कृष्ण जन्माष्टमी</option>
-    <option value="राधा अष्टमी महोत्सव">राधा अष्टमी उत्सव</option>
-    <option value="गोवर्धन पूजा एवं अन्नकूट">गोवर्धन पूजा एवं अन्नकूट</option>
-    <option value="श्रीमद् भागवत कथा सप्ताह">श्रीमद् भागवत कथा</option>
-    <option value="श्री सत्यनारायण कथा एवं पूजा">सत्यनारायण कथा एवं पूजा</option>
-    <option value="सुंदरकांड एवं रामायण पाठ">सुंदरकांड / रामायण पाठ</option>
-    <option value="माता की चौकी एवं जागरण">माता की चौकी / जागरण</option>
-    <option value="भंडारा एवं प्रसाद वितरण">भंडारा निमंत्रण</option>
-    <option value="दीपावली एवं लक्ष्मी पूजन">दीपावली बधाई / पूजन</option>
-    <option value="होली मिलन समारोह">होली मिलन समारोह</option>
-    <option value="नवरात्रि एवं दुर्गा पूजा">नवरात्रि / दुर्गा पूजा</option>
-    <option value="रक्षाबंधन शुभकामनाएं">रक्षाबंधन पर्व</option>
-    <option value="महाशिवरात्रि महोत्सव">महाशिवरात्रि पर्व</option>
-    <option value="रामनवमी एवं हनुमान जयंती">रामनवमी / हनुमान जयंती</option>
-    <option value="गणेश चतुर्थी महोत्सव">गणेश चतुर्थी महोत्सव</option>
-    <option value="छठ पूजा महापर्व">छठ पूजा महापर्व</option>
-  </optgroup>
+  <!-- पेज 3: मुख्य फॉर्म पेज (यहाँ धर्म और त्योहार नहीं दिखेगा) -->
+  <div id="step-main-details" class="wizard-step">
+    <div style="margin-bottom: 12px;">
+      <button class="theme-pill" onclick="goWizardStep('step-festival')">⬅ त्योहार / कार्यक्रम बदलें</button>
+    </div>
 
-  <!-- 3. मुस्लिम पर्व एवं दावत -->
-  <optgroup label="☪ मुस्लिम पर्व एवं दावत">
-    <option value="ईद-उल-फितर मुबारक">ईद-उल-फितर (मीठी ईद)</option>
-    <option value="ईद-उल-अजहा मुबारक">ईद-उल-अजहा (बकरीद)</option>
-    <option value="दावत-ए-इफ़्तार (रमज़ान)">रमज़ान / इफ़्तार दावत</option>
-    <option value="ईद-मिलाद-उन-नबी">ईद-मिलाद-उन-नबी</option>
-    <option value="दावत-ए-वलीमा / निकाह">निकाह एवं वलीमा दावत</option>
-    <option value="अक़ीक़ा समारोह निमंत्रण">अक़ीक़ा समारोह</option>
-  </optgroup>
+    <div class="section-title">कार्यक्रम का विवरण भरें</div>
+    <div class="form-grid">
+      
+      <!-- पुराना select बॉक्स छिपा रहेगा ताकि आपका कार्ड अपने-आप अपडेट होता रहे -->
+      <div id="eventTypeBox">
+        <select id="eventType" onchange="updateCard()">
+          <option value="शुभ विवाह निमंत्रण">शादी / विवाह</option>
+        </select>
+      </div>
 
-  <!-- 4. सिख गुरुपर्व एवं उत्सव -->
-  <optgroup label="ੴ सिख गुरुपर्व एवं उत्सव">
-    <option value="श्री गुरु नानक देव जी प्रकाश पर्व">गुरु नानक जयंती / गुरुपर्व</option>
-    <option value="श्री गुरु गोबिंद सिंह जी प्रकाश पर्व">गुरु गोबिंद सिंह जयंती</option>
-    <option value="बैसाखी उत्सव निमंत्रण">बैसाखी एवं खालसा दिवस</option>
-    <option value="लोहड़ी उत्सव निमंत्रण">लोहड़ी उत्सव</option>
-    <option value="श्री अखंड पाठ साहिब एवं लंगर">अखंड पाठ साहिब एवं लंगर</option>
-    <option value="आनंद कारज निमंत्रण">आनंद कारज (सिख विवाह)</option>
-  </optgroup>
-
-  <!-- 5. ईसाई पर्व एवं समारोह -->
-  <optgroup label="✝ ईसाई पर्व एवं समारोह">
-    <option value="क्रिसमस पर्व समारोह">क्रिसमस (Merry Christmas)</option>
-    <option value="ईस्टर संडे समारोह">ईस्टर संडे (Easter)</option>
-    <option value="बपतिस्मा समारोह निमंत्रण">बपतिस्मा समारोह (Baptism)</option>
-    <option value="शुभ विवाह समारोह">ईसाई विवाह समारोह</option>
-  </optgroup>
-
-  <!-- 6. अन्य सामान्य उत्सव -->
-  <optgroup label="👑 अन्य विशेष उत्सव">
-    <option value="नववर्ष अभिनंदन समारोह">नववर्ष (Happy New Year)</option>
-    <option value="सम्मान एवं विदाई समारोह">विदाई / सम्मान समारोह</option>
-  </optgroup>
-</select>
-
-            </div>
            
 
             <div>
@@ -535,6 +495,7 @@
                 <input type="text" id="mapLink" placeholder="मैप लिंक या जगह का नाम डालें..." oninput="updateQR()">
             </div>
         </div>
+      </div>
     </div>
 
     <div class="preview-panel">
