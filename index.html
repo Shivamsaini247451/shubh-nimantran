@@ -453,10 +453,94 @@
   body {
     top: 0px !important;
   }
+  /* --- 4 रंगीन शाही कार्ड डिज़ाइन --- */
+  .card-style-arch {
+    background: radial-gradient(circle at top, #fff8eb 0%, #f5e6c8 68%, #6b0f1a 69%, #3a070d 100%) !important;
+    color: #4a0810 !important;
+    border: 6px double #d4af37 !important;
+    border-radius: 140px 140px 16px 16px !important;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6), inset 0 0 20px rgba(139, 0, 0, 0.25) !important;
+  }
+  .card-style-arch * { color: #5c0a14 !important; text-shadow: none !important; }
+
+  .card-style-scroll {
+    background: linear-gradient(180deg, #4a060e 0%, #2b0308 50%, #4a060e 100%) !important;
+    color: #fceabb !important;
+    border-top: 16px solid #d4af37 !important;
+    border-bottom: 16px solid #d4af37 !important;
+    border-left: 3px dashed #f7d774 !important;
+    border-right: 3px dashed #f7d774 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.7), inset 0 0 30px rgba(212, 175, 55, 0.3) !important;
+  }
+  .card-style-scroll * { color: #fceabb !important; }
+
+  .card-style-festive {
+    background: linear-gradient(135deg, #fffdf7 0%, #f7e4b2 50%, #fffdf7 100%) !important;
+    color: #7a101d !important;
+    border: 8px solid #9e1b2b !important;
+    outline: 3px solid #f7d774 !important;
+    outline-offset: -12px !important;
+    border-radius: 24px !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5) !important;
+  }
+  .card-style-festive * { color: #7a101d !important; text-shadow: none !important; }
+
+  .card-style-traditional {
+    background: linear-gradient(to bottom, #fdf2f0, #f9dcd6) !important;
+    color: #800f1e !important;
+    border: 4px ridge #c92a3e !important;
+    border-radius: 10px !important;
+    box-shadow: inset 0 0 0 8px #fdf2f0, inset 0 0 0 10px #d4af37 !important;
+  }
+  .card-style-traditional * { color: #800f1e !important; text-shadow: none !important; }
+
+  /* मुस्लिम धर्म के लिए हरा-सुनहरा रंग */
+  body.theme-muslim .card-style-arch {
+    background: radial-gradient(circle at top, #f4fbf7 0%, #dcf0e4 68%, #0b4f2e 69%, #052917 100%) !important;
+  }
+  body.theme-muslim .card-style-arch * { color: #083d23 !important; }
+  body.theme-muslim .card-style-scroll {
+    background: linear-gradient(180deg, #094226 0%, #042113 50%, #094226 100%) !important;
+  }
+  body.theme-muslim .card-style-festive { border-color: #0b5e36 !important; }
+  body.theme-muslim .card-style-festive * { color: #0b5e36 !important; }
+
+  /* सिख धर्म के लिए शाही नेवी-केसरी रंग */
+  body.theme-sikh .card-style-arch {
+    background: radial-gradient(circle at top, #fffaf0 0%, #faecc8 68%, #102a5c 69%, #081633 100%) !important;
+  }
+  body.theme-sikh .card-style-arch * { color: #102a5c !important; }
+  body.theme-sikh .card-style-scroll {
+    background: linear-gradient(180deg, #102a5c 0%, #07142e 50%, #102a5c 100%) !important;
+  }
+
+  /* ईसाई धर्म के लिए रॉयल गोल्ड-व्हाइट रंग */
+  body.theme-christian .card-style-arch {
+    background: radial-gradient(circle at top, #ffffff 0%, #f3f4f6 68%, #bfa054 69%, #8c702b 100%) !important;
+  }
+  body.theme-christian .card-style-arch * { color: #334155 !important; }
+
+  .design-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .mini-card-btn {
+    padding: 22px 10px;
+    cursor: pointer;
+    transition: transform 0.25s;
+    text-align: center;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .mini-card-btn:hover { transform: scale(1.04); }
 
 </style>
-
-
 <header>
     <h1>॥ शुभ निमंत्रण ॥</h1>
     <p>अपनी खुशियों का शाही डिजिटल कार्ड बनाएं और सीधा फोटो के रूप में WhatsApp पर भेजें</p>
@@ -486,11 +570,41 @@
     <br>
     <button class="theme-pill" onclick="goWizardStep('step-religion')">⬅ धर्म बदलें</button>
   </div>
+  <!-- नया पेज 3: रंगीन कार्ड डिज़ाइन चुनें -->
+  <div id="step-design" class="wizard-step" style="text-align: center;">
+    <div class="section-title">3. अपने कार्ड का रंगीन डिज़ाइन चुनें</div>
+    
+    <div class="design-grid">
+      <div class="mini-card-btn card-style-arch" onclick="applyCardDesign('card-style-arch')">
+        <strong style="font-size:16px;">🕌 शाही मेहराब</strong>
+        <small>क्रीम व गहरा राजसी बॉर्डर</small>
+      </div>
+
+      <div class="mini-card-btn card-style-scroll" onclick="applyCardDesign('card-style-scroll')">
+        <strong style="font-size:16px;">📜 शाही स्क्रॉल</strong>
+        <small>सुनहरे रोलर वाला वेलवेट लुक</small>
+      </div>
+
+      <div class="mini-card-btn card-style-festive" onclick="applyCardDesign('card-style-festive')">
+        <strong style="font-size:16px;">🌸 उत्सव ग्रैंड</strong>
+        <small>रंगीन फ्रेम और सुनहरी रेखा</small>
+      </div>
+
+      <div class="mini-card-btn card-style-traditional" onclick="applyCardDesign('card-style-traditional')">
+        <strong style="font-size:16px;">💌 पारंपरिक पत्र</strong>
+        <small>कोमल गुलाबी-क्रीम डिज़ाइन</small>
+      </div>
+    </div>
+
+    <br>
+    <button class="theme-pill" onclick="goWizardStep('step-festival')">⬅ कार्यक्रम बदलें</button>
+  </div>
 
   <!-- पेज 3: मुख्य फॉर्म पेज (यहाँ धर्म और त्योहार नहीं दिखेगा) -->
   <div id="step-main-details" class="wizard-step">
     <div style="margin-bottom: 12px;">
-      <button class="theme-pill" onclick="goWizardStep('step-festival')">⬅ त्योहार / कार्यक्रम बदलें</button>
+     <button class="theme-pill" onclick="goWizardStep('step-design')">⬅ डिज़ाइन बदलें</button>
+
     </div>
 
     <div class="section-title">कार्यक्रम का विवरण भरें</div>
@@ -933,7 +1047,8 @@
         if (typeof updateCard === "function") {
           updateCard();
         }
-        goWizardStep('step-main-details');
+        goWizardStep('step-design');
+
 
       };
       listContainer.appendChild(btn);
@@ -941,6 +1056,15 @@
 
     goWizardStep('step-festival');
   }
+          function applyCardDesign(styleClass) {
+    const card = document.getElementById('invitationCard') || document.querySelector('.invitation-card') || document.querySelector('.card');
+    if (card) {
+      card.classList.remove('card-style-arch', 'card-style-scroll', 'card-style-festive', 'card-style-traditional');
+      card.classList.add(styleClass);
+    }
+    goWizardStep('step-main-details');
+  }
+
 </script>
 
 <footer style="text-align:center; padding:15px; color:#f5d061; font-size:0.95rem;">Developed by <strong>Shivam Saini</strong></footer>
