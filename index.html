@@ -404,7 +404,38 @@
   .wizard-step { display: none; }
   .wizard-step.active { display: block; }
   #eventTypeBox { display: none; }
+
+  /* जब तक मुख्य फॉर्म न खुले, तब तक साइड वाला कार्ड छिपा रहे और बॉक्स बीच में सुंदर दिखे */
+  body.fullscreen-mode .preview-panel {
+    display: none !important;
+  }
+  body.fullscreen-mode .container {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    min-height: 60vh;
+  }
+  body.fullscreen-mode .editor-panel {
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+    padding: 35px 25px;
+    background: radial-gradient(circle, rgba(247,215,116,0.12) 0%, rgba(0,0,0,0.45) 100%);
+    border: 2px solid #f7d774;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  body.fullscreen-mode .theme-options {
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  body.fullscreen-mode .theme-pill {
+    font-size: 17px;
+    padding: 12px 22px;
+  }
 </style>
+
 
 <header>
     <h1>॥ शुभ निमंत्रण ॥</h1>
@@ -765,6 +796,80 @@
     }
 
 </script>
+    <script>
+  document.body.classList.add('fullscreen-mode');
+
+  const religionEvents = {
+    hindu: [
+      { label: "शादी / विवाह (Wedding)", val: "शुभ विवाह निमंत्रण" },
+      { label: "सगाई / तिलक", val: "सगाई समारोह" },
+      { label: "हल्दी / मेहंदी समारोह", val: "हल्दी एवं मेहंदी समारोह" },
+      { label: "गृह प्रवेश", val: "गृह प्रवेश निमंत्रण" },
+      { label: "मुंडन संस्कार", val: "मुंडन संस्कार" },
+      { label: "दीपावली मिलन", val: "दीपावली स्नेह मिलन" }
+    ],
+    muslim: [
+      { label: "निकाह (Nikah)", val: "दावत-ए-निकाह" },
+      { label: "वलीमा (Walima)", val: "दावत-ए-वलीमा" },
+      { label: "ईद मिलन", val: "ईद मिलन समारोह" },
+      { label: "अक़ीक़ा (Aqiqah)", val: "अक़ीक़ा समारोह" }
+    ],
+    sikh: [
+      { label: "आनंद कारज (विवाह)", val: "आनंद कारज निमंत्रण" },
+      { label: "अखंड पाठ साहिब", val: "श्री अखंड पाठ साहिब" },
+      { label: "गुरुपर्व / लंगर", val: "गुरुपर्व समागम" }
+    ],
+    christian: [
+      { label: "वेडिंग (Wedding)", val: "शुभ विवाह (Wedding)" },
+      { label: "बैपटिज्म (Baptism)", val: "बैपटिज्म समारोह" },
+      { label: "क्रिसमस पार्टी", val: "क्रिसमस मिलन" }
+    ],
+    royal: [
+      { label: "शाही विवाह", val: "शाही विवाह निमंत्रण" },
+      { label: "रिसेप्शन पार्टी", val: "भव्य रिसेप्शन" },
+      { label: "जन्मदिन समारोह", val: "जन्मदिन निमंत्रण" }
+    ]
+  };
+
+  function goWizardStep(stepId) {
+    document.querySelectorAll('.wizard-step').forEach(el => el.classList.remove('active'));
+    document.getElementById(stepId).classList.add('active');
+
+    if (stepId === 'step-main-details') {
+      document.body.classList.remove('fullscreen-mode');
+    } else {
+      document.body.classList.add('fullscreen-mode');
+    }
+  }
+
+  function chooseReligion(religion, btnElement) {
+    if (typeof setTheme === "function") {
+      setTheme(religion, btnElement);
+    }
+
+    const listContainer = document.getElementById('religionFestivalsList');
+    listContainer.innerHTML = "";
+
+    const events = religionEvents[religion] || [];
+    events.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'theme-pill';
+      btn.innerText = item.label;
+      btn.onclick = function() {
+        const selectBox = document.getElementById('eventType');
+        selectBox.innerHTML = `<option value="${item.val}" selected>${item.label}</option>`;
+        if (typeof updateCard === "function") {
+          updateCard();
+        }
+        goWizardStep('step-main-details');
+      };
+      listContainer.appendChild(btn);
+    });
+
+    goWizardStep('step-festival');
+  }
+</script>
+
 <footer style="text-align:center; padding:15px; color:#f5d061; font-size:0.95rem;">Developed by <strong>Shivam Saini</strong></footer>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
