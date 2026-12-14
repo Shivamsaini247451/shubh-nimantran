@@ -434,6 +434,26 @@
     font-size: 17px;
     padding: 12px 22px;
   }
+      /* भाषा चुनने वाले बटन का सुंदर डिज़ाइन */
+  .goog-te-gadget-simple {
+    background-color: rgba(0, 0, 0, 0.5) !important;
+    border: 1.5px solid #f7d774 !important;
+    border-radius: 20px !important;
+    padding: 6px 14px !important;
+    color: #f7d774 !important;
+    font-size: 14px !important;
+  }
+  .goog-te-gadget-simple span {
+    color: #f7d774 !important;
+    font-weight: bold !important;
+  }
+  .goog-te-banner-frame.skiptranslate {
+    display: none !important;
+  }
+  body {
+    top: 0px !important;
+  }
+
 </style>
 
 
@@ -441,6 +461,8 @@
     <h1>॥ शुभ निमंत्रण ॥</h1>
     <p>अपनी खुशियों का शाही डिजिटल कार्ड बनाएं और सीधा फोटो के रूप में WhatsApp पर भेजें</p>
     <button class="music-btn" id="musicToggle" onclick="toggleMusic()">🔇 संगीत चलाएँ</button>
+        <div id="google_translate_element" style="display: inline-block; margin-left: 10px; vertical-align: middle;"></div>
+
 </header>
 
 <div class="container">
@@ -490,11 +512,11 @@
 
                     <div>
           <label id="labelName1">पहला नाम (वर / मुख्य व्यक्ति)</label>
-          <input type="text" id="name1" value="राहुल" oninput="updateCard()">
+          <input type="text" id="name1" value="शिवम सैनी" oninput="updateCard()">
         </div>
         <div id="boxName2">
           <label>दूसरा नाम (वधू - वैकल्पिक)</label>
-          <input type="text" id="name2" value="प्रिया" placeholder="खाली छोड़ें यदि लागू न हो" oninput="updateCard()">
+          <input type="text" id="name2" value="वधू का नाम लिखो" placeholder="खाली छोड़ें यदि लागू न हो" oninput="updateCard()">
         </div>
 
 
@@ -509,7 +531,7 @@
 
             <div class="full-width">
                 <label>कार्यक्रम का स्थान / पूरा पता</label>
-                <input type="text" id="eventVenue" value="रॉयल गार्डन, सहारनपुर (उ.प्र.)" oninput="updateCard()">
+                <input type="text" id="eventVenue" value="मंडपम,रामपुर मनिहारान, सहारनपुर (उ.प्र.)" oninput="updateCard()">
             </div>
 
             <div class="full-width">
@@ -923,5 +945,26 @@
 
 <footer style="text-align:center; padding:15px; color:#f5d061; font-size:0.95rem;">Developed by <strong>Shivam Saini</strong></footer>
 <script defer src="/_vercel/insights/script.js"></script>
+    <script type="text/javascript">
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'hi',
+      includedLanguages: 'hi,en,pa,bn,mr,gu,te,ta,kn,ml,ur,or',
+      layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+    }, 'google_translate_element');
+  }
+</script>
+<script>
+  (function() {
+    var gt = document.createElement('script');
+    gt.type = 'text/javascript';
+           gt.src = 'https://trans' + 'late.goo' + 'gle.' + 'com/trans' + 'late_a/element.js?cb=googleTranslateElementInit';
+
+    document.body.appendChild(gt);
+  })();
+</script>
+
+
+
 </body>
 </html>
