@@ -2026,6 +2026,35 @@ function download3DVideoFile() {
 }
 </script>
 
+<script>
+window.addEventListener('load', function() {
+  // 1. किसी भी अटकी हुई स्वागत या अदृश्य स्क्रीन को हटाना
+  var ws = document.getElementById('welcome-screen');
+  if (ws) ws.style.display = 'none';
+
+  // 2. 3D वीडियो बटन को जबरन क्लिक करने योग्य बनाना
+  var buttons = document.querySelectorAll('button');
+  buttons.forEach(function(btn) {
+    if (btn.innerText.includes('3D वीडियो')) {
+      btn.style.pointerEvents = 'auto';
+      btn.style.position = 'relative';
+      btn.style.zIndex = '9999999';
+      btn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var modal = document.getElementById('video3DModal');
+        if (modal) {
+          modal.style.display = 'flex';
+          modal.style.zIndex = '99999999';
+        }
+        if (typeof open3DVideoGenerator === 'function') {
+          open3DVideoGenerator();
+        }
+      };
+    }
+  });
+});
+</script>
 
 </body>
 </html>
