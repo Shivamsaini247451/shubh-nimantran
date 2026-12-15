@@ -1784,6 +1784,268 @@
 </script>
 
 
+<!-- =========================================================
+     3D CINEMATIC VIDEO CARD GENERATOR (OPTIONAL 4TH BUTTON)
+     ========================================================= -->
+<div id="video3DModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.92); z-index:99999; flex-direction:column; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
+  <div style="background:#1c0408; border:2px solid #ffd700; border-radius:18px; padding:16px; max-width:420px; width:100%; text-align:center; box-shadow:0 15px 40px rgba(255,215,0,0.3); position:relative;">
+    <button onclick="close3DVideoModal()" style="position:absolute; top:10px; right:12px; background:#b71c1c; color:#fff; border:none; border-radius:50%; width:32px; height:32px; font-size:18px; font-weight:bold; cursor:pointer;">✕</button>
+    
+    <h3 style="color:#ffd700; margin:0 0 10px 0; font-size:18px;">✨ 3D सिनेमैटिक वीडियो कार्ड ✨</h3>
+    
+    <!-- 9:16 Reels / WhatsApp Status Canvas -->
+    <canvas id="video3DCanvas" width="540" height="960" style="width:100%; max-height:62vh; object-fit:contain; border:2px solid #ffd700; border-radius:12px; background:#0d0003;"></canvas>
+    
+    <div id="video3DStatus" style="color:#ffeb99; font-size:13px; margin:8px 0;">आपका 3D वीडियो तैयार हो रहा है...</div>
+    
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
+      <button onclick="replay3DVideo()" style="background:#333; color:#ffd700; border:1px solid #ffd700; padding:10px 16px; border-radius:10px; font-weight:bold; cursor:pointer;">🔄 दोबारा देखें</button>
+      <button id="download3DVidBtn" onclick="download3DVideoFile()" style="background:linear-gradient(135deg, #ffd700, #ff9900); color:#3b0000; border:none; padding:10px 18px; border-radius:10px; font-weight:bold; cursor:pointer;">⬇️ वीडियो डाउनलोड करें</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 1. अपने आप "PDF / प्रिंट" बटन के ठीक बगल में चौथा "🎬 3D वीडियो बनाएं" बटन जोड़ना
+window.addEventListener("DOMContentLoaded", function () {
+  const allButtons = Array.from(document.querySelectorAll("button"));
+  const pdfBtn = allButtons.find(b => b.textContent.includes("PDF") || b.textContent.includes("प्रिंट"));
+
+  if (pdfBtn && pdfBtn.parentElement) {
+    const videoBtn = document.createElement("button");
+    videoBtn.type = "button";
+    videoBtn.className = pdfBtn.className; // वही साइज और बॉर्डर रेडियस लेगा
+    videoBtn.style.cssText = pdfBtn.style.cssText;
+    videoBtn.style.background = "linear-gradient(135deg, #6a00f4, #a100f2)";
+    videoBtn.style.color = "#ffffff";
+    videoBtn.style.border = "none";
+    videoBtn.innerHTML = "🎬 3D वीडियो<br>बनाएं";
+    videoBtn.onclick = open3DVideoGenerator;
+
+    pdfBtn.parentElement.appendChild(videoBtn);
+  }
+});
+
+let capturedCardImage = null;
+let animFrameId = null;
+let videoStartTime = null;
+const VIDEO_DURATION = 10000; // 10 सेकंड का सिनेमैटिक एडिट
+
+// 2. असली कार्ड की हाई-क्वालिटी इमेज कैप्चर करके 3D वीडियो खोलना
+async function open3DVideoGenerator() {
+  const modal = document.getElementById("video3DModal");
+  const statusEl = document.getElementById("video3DStatus");
+  modal.style.display = "flex";
+  statusEl.textContent = "⏳ आपके कार्ड से 3D एडिट तैयार हो रहा है...";
+
+  // आपके कार्ड कंटेनर को ढूंढना
+  const cardElement = document.querySelector("#invitationCard, #cardPreview, .invitation-card, [class*='card-style-']:not(.mini-card-btn)");
+
+  if (cardElement && typeof html2canvas !== "undefined") {
+    try {
+      const canvasSnap = await html2canvas(cardElement, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: null
+      });
+      capturedCardImage = canvasSnap;
+      replay3DVideo();
+    } catch (err) {
+      statusEl.textContent = "⚠️ कार्ड कैप्चर करने में समस्या आई, कृपया दोबारा प्रयास करें।";
+    }
+  } else {
+    statusEl.textContent = "⚠️ कार्ड प्रीव्यू नहीं मिला।";
+  }
+}
+
+function close3DVideoModal() {
+  document.getElementById("video3DModal").style.display = "none";
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+}
+
+// 3. यूज़र द्वारा भरी गई तारीख निकालना (अगर फॉर्म में तारीख भरी है)
+function getCardDateText() {
+  const dateInput = document.querySelector("input[type='date'], input[id*='date' i], input[id*='Date']");
+  if (dateInput && dateInput.value) {
+    const parts = dateInput.value.split("-");
+    if (parts.length === 3) {
+      const months = ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+      const day = parts[2];
+      const monthName = months[parseInt(parts[1], 10) - 1] || parts[1];
+      const year = parts[0];
+      return { day: day, monthYear: `${monthName} ${year}` };
+    }
+    return { day: "शुभ", monthYear: dateInput.value };
+  }
+  return { day: "शुभ", monthYear: "मांगलिक अवसर" };
+}
+
+// सुनहरे चमकते कण (Golden Particles)
+const goldParticles = Array.from({ length: 45 }, () => ({
+  x: Math.random() * 540,
+  y: Math.random() * 960,
+  r: Math.random() * 3 + 1.2,
+  speed: Math.random() * 1.6 + 0.6
+}));
+
+function draw3DPerspectiveCard(ctx, img, x, y, scaleX, scaleY, skewY, angleRad) {
+  if (!img) return;
+  const maxW = 430;
+  const ratio = img.height / img.width;
+  const drawW = maxW;
+  const drawH = Math.min(maxW * ratio, 680);
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angleRad);
+  ctx.transform(scaleX, skewY, 0, scaleY, 0, 0);
+  ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetX = 14;
+  ctx.shadowOffsetY = 22;
+  ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+  ctx.restore();
+}
+
+function replay3DVideo() {
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  videoStartTime = null;
+  document.getElementById("video3DStatus").textContent = "🎬 3D एडिट प्रीव्यू चल रहा है...";
+  const canvas = document.getElementById("video3DCanvas");
+  const ctx = canvas.getContext("2d");
+  const dateInfo = getCardDateText();
+
+  function step(timestamp) {
+    if (!videoStartTime) videoStartTime = timestamp;
+    const elapsed = timestamp - videoStartTime;
+
+    // शाही डार्क बैकग्राउंड
+    const bg = ctx.createRadialGradient(270, 480, 40, 270, 480, 620);
+    bg.addColorStop(0, "#4a0010");
+    bg.addColorStop(1, "#0d0003");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 540, 960);
+
+    // सुनहरे उड़ते कण
+    goldParticles.forEach(p => {
+      p.y -= p.speed;
+      if (p.y < 0) p.y = 960;
+      ctx.fillStyle = `rgba(255, 215, 0, ${0.35 + Math.sin(elapsed * 0.006 + p.x) * 0.45})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // सीन 1 (0 से 2.8 सेकंड): डेट कैलेंडर इंट्रो (Save The Date)
+    if (elapsed < 2800) {
+      const p1 = elapsed / 2800;
+      const scale = 0.75 + Math.sin(p1 * Math.PI) * 0.3;
+      const alpha = p1 < 0.82 ? 1 : (1 - p1) * 5.5;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.translate(270, 460);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = "#ffd700";
+      ctx.font = "bold 28px serif";
+      ctx.textAlign = "center";
+      ctx.fillText("✨ SAVE THE DATE ✨", 0, -145);
+
+      ctx.strokeStyle = "#ffd700";
+      ctx.lineWidth = 4;
+      ctx.fillStyle = "rgba(110, 0, 18, 0.9)";
+      ctx.fillRect(-135, -100, 270, 240);
+      ctx.strokeRect(-135, -100, 270, 240);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = dateInfo.day.length > 2 ? "bold 64px serif" : "bold 105px sans-serif";
+      ctx.fillText(dateInfo.day, 0, 42);
+
+      ctx.fillStyle = "#ffd700";
+      ctx.font = "bold 28px serif";
+      ctx.fillText(dateInfo.monthYear, 0, 108);
+      ctx.restore();
+    }
+    // सीन 2 (2.8 से 5.3 सेकंड): बाएँ 3D एंगल शॉट (Left 3D Tilt & Zoom)
+    else if (elapsed >= 2800 && elapsed < 5300) {
+      const p2 = (elapsed - 2800) / 2500;
+      const slideX = 185 + p2 * 85;
+      const scale = 0.95 + p2 * 0.14;
+      draw3DPerspectiveCard(ctx, capturedCardImage, slideX, 470, scale * 0.88, scale, 0.17, -0.07 + p2 * 0.04);
+
+      ctx.fillStyle = "#ffd700";
+      ctx.font = "bold 24px serif";
+      ctx.textAlign = "center";
+      ctx.fillText("॥ सादर आमंत्रण ॥", 270, 895);
+    }
+    // सीन 3 (5.3 से 7.7 सेकंड): दाएँ 3D एंगल से क्लोज़-अप शॉट (Right 3D Tilt)
+    else if (elapsed >= 5300 && elapsed < 7700) {
+      const p3 = (elapsed - 5300) / 2400;
+      const slideX = 355 - p3 * 85;
+      const scale = 1.05 + p3 * 0.14;
+      draw3DPerspectiveCard(ctx, capturedCardImage, slideX, 460, scale * 0.88, scale, -0.17, 0.07 - p3 * 0.04);
+
+      ctx.fillStyle = "#ffeb99";
+      ctx.font = "bold 23px serif";
+      ctx.textAlign = "center";
+      ctx.fillText("खुशियों के इस पावन अवसर पर", 270, 895);
+    }
+    // सीन 4 (7.7 से 10 सेकंड): फुल कार्ड सीधा सामने (Grand Finale Reveal)
+    else {
+      const p4 = Math.min((elapsed - 7700) / 2300, 1);
+      const scale = 0.88 + p4 * 0.12;
+      draw3DPerspectiveCard(ctx, capturedCardImage, 270, 465, scale, scale, 0, 0);
+
+      ctx.fillStyle = "#ffd700";
+      ctx.font = "bold 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("आपकी उपस्थिति प्रार्थनीय है 🙏", 270, 895);
+    }
+
+    if (elapsed < VIDEO_DURATION) {
+      animFrameId = requestAnimationFrame(step);
+    } else {
+      document.getElementById("video3DStatus").textContent = "✅ 3D वीडियो तैयार है! नीचे से डाउनलोड करें।";
+    }
+  }
+
+  animFrameId = requestAnimationFrame(step);
+}
+
+// 4. असली वीडियो फाइल रिकॉर्ड करके डाउनलोड करना
+function download3DVideoFile() {
+  const canvas = document.getElementById("video3DCanvas");
+  const statusEl = document.getElementById("video3DStatus");
+  const btn = document.getElementById("download3DVidBtn");
+
+  btn.disabled = true;
+  btn.textContent = "⏳ बन रहा है...";
+  statusEl.textContent = "⏳ 10 सेकंड का HD 3D वीडियो रिकॉर्ड हो रहा है, कृपया प्रतीक्षा करें...";
+
+  const stream = canvas.captureStream(30);
+  const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+  const chunks = [];
+  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Shubh-Nimantran-3D-Video.webm";
+    a.click();
+
+    btn.disabled = false;
+    btn.textContent = "⬇️ वीडियो डाउनलोड करें";
+    statusEl.textContent = "✅ 3D वीडियो आपके फोन/कंप्यूटर में सेव हो गया है!";
+  };
+
+  replay3DVideo();
+  recorder.start();
+  setTimeout(() => { recorder.stop(); }, VIDEO_DURATION + 200);
+}
+</script>
+
 
 </body>
 </html>
