@@ -1789,7 +1789,7 @@
 </script>
 
 
-<!-- =========================================================
+!-- =========================================================
      3D VIDEO CARD GENERATOR WITH ONLINE MUSIC (SPOTIFY/SNAPCHAT STYLE)
      ========================================================= -->
 <div id="video3DModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.93); z-index:99999; flex-direction:column; align-items:center; justify-content:center; padding:10px; box-sizing:border-box; overflow-y:auto;">
@@ -1978,6 +1978,230 @@ function getCardDateText() {
       return { day: parts[2], monthYear: `${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}` };
     }
     return { day: "शुभ", monthYear: dateInput.value };
+  }
+  return { day: "शुभ", monthYear: "मांगलिक अवसर" };
+}
+
+const goldParticles = Array.from({ length: 45 }, () => ({
+  x: Math.random() * 540,
+  y: Math.random() * 960,
+  r: Math.random() * 3 + 1.2,
+  speed: Math.random() * 1.6 + 0.6
+}));
+
+function draw3DPerspectiveCard(ctx, img, x, y, scaleX, scaleY, skewY, angleRad) {
+  if (!img) return;
+  const maxW = 430;
+  const ratio = img.height / img.width;
+  const drawW = maxW;
+  const drawH = Math.min(maxW * ratio, 680);
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angleRad);
+  ctx.transform(scaleX, skewY, 0, scaleY, 0, 0);
+  ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetX = 14;
+  ctx.shadowOffsetY = 22;
+  ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+  ctx.restore();
+}
+
+function replay3DVideo(isRecording = false) {
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  videoStartTime = null;
+  const audioStream = setupAudioStreamAndPlay();
+
+  if (!isRecording) {
+    document.getElementById("video3DStatus").textContent = "🎬 3D एडिट प्रीव्यू चल रहा है...";
+  }
+
+  const canvas = document.getElementById("video3DCanvas");
+  const ctx = canvas.getContext("2d");
+  const dateInfo = getCardDateText();
+
+  function step(timestamp) {
+    if (!videoStartTime) videoStartTime = timestamp;
+    const elapsed = timestamp - videoStartTime;
+
+    const bg = ctx.createRadialGradient(270, 480, 40, 270, 480, 620);
+    bg.addColorStop(0, "#4a0010");
+    bg.addColorStop(1, "#0d0003");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 540, 960);
+
+    goldParticles.forEach(p => {
+      p.y -= p.speed;
+      if (p.y < 0) p.y = 960;
+      ctx.fillStyle = `rgba(255, 215, 0, ${0.35 + Math.sin(elapsed * 0.006 + p.x) * 0.45})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    if (elapsed < 2800) {
+      const p1 = elapsed / 2800;
+      const scale = 0.75 + Math.sin(p1 * Math.PI) * 0.3;
+      const alpha = p1 < 0.82 ? 1 : (1 - p1) * 5.5;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.translate(270, 460);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = "#ffd700";
+      ctx.font = "bold 28px serif";
+      ctx.textAlign = "center";
+      ctx.fillText("✨ SAVE THE DATE ✨", 0, -145);
+
+      ctx.strokeStyle = "#ffd700";
+      ctx.lineWidth = 4;
+      ctx.fillStyle = "rgba(110, 0, 18, 0.9)";
+      ctx.fillRect(-135, -100, 270, 240);
+      ctx.strokeRect(-135, -100, 270, 240);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = dateInfo.day.length > 2 ? "bold 64px serif" : "bold 105px sans-serif";
+      ctx.fillText(dateInfo.day, 0, 42);
+
+      ctx.fillStyle = "#ffd700";
+      ctx.font = "bold 28px serif";
+      ctx.fillText(dateInfo.monthYear, 0, 108);
+      ctx.restore();
+    } else if (elapsed >= 2800 && elapsed < 5300) {
+      const p2 = (elapsed - 2800) / 2500;
+      const slideX = 185 + p2 * 85;
+      const scale = 0.95 + p2 * 0.14;
+      draw3DPerspectiveCard(ctx, capturedCardImage, slideX, 470, scale * 0.88, scale, 0.17, -0.07 + p2 * 0.04);
+
+      ctx.fillStyle = "#ffd700";
+      ctx.font = "bold 24px serif";
+      ctx.textAlign = "center";
+      ctx.fillText("॥ सादर आमंत्रण ॥", 270, 895);
+    } else if (elapsed >= 5300 && elapsed < 7700) {
+      const p3 = (elapsed - 5300) / 2400;
+      const slideX = 355 - p3 * 85;
+      const scale = 1.05 + p3 * 0.14;
+      draw3DPerspectiveCard(ctx, capturedCardImage, slideX, 460, scale * 0.88, scale, -0.17, 0.07 - p3 * 0.04);
+
+      ctx.fillStyle = "#ffeb99";
+      ctx.font = "bold 23px serif";
+      ctx.textAlign = "center";
+      ctx.fillText("खुशियों के इस पावन अवसर पर", 270, 895);
+    } else {
+      const p4 = Math.min((elapsed - 7700) / 2300, 1);
+      const scale = 0.88 + p4 * 0.12;
+      draw3DPerspectiveCard(ctx, capturedCardImage, 270, 465, scale, scale, 0, 0);
+
+      ctx.fillStyle = "#ffd700";
+      ctx.font = "bold 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("आपकी उपस्थिति प्रार्थनीय है 🙏", 270, 895);
+    }
+
+    if (elapsed < VIDEO_DURATION) {
+      animFrameId = requestAnimationFrame(step);
+    } else {
+      const audioEl = document.getElementById("onlineVideoAudio");
+      if (audioEl) audioEl.pause();
+      if (!isRecording) {
+        document.getElementById("video3DStatus").textContent = "✅ 3D वीडियो तैयार है! नीचे से डाउनलोड करें।";
+      }
+    }
+  }
+
+  animFrameId = requestAnimationFrame(step);
+  return audioStream;
+}
+
+function download3DVideoFile() {
+  const canvas = document.getElementById("video3DCanvas");
+  const statusEl = document.getElementById("video3DStatus");
+  const btn = document.getElementById("download3DVidBtn");
+
+  btn.disabled = true;
+  btn.textContent = "⏳ बन रहा है...";
+  statusEl.textContent = "⏳ गाने के साथ 10 सेकंड का 3D वीडियो बन रहा है...";
+
+  const videoStream = canvas.captureStream(30);
+  const audioStream = replay3DVideo(true);
+
+  const combinedTracks = [...videoStream.getVideoTracks()];
+  if (audioStream && audioStream.getAudioTracks().length > 0) {
+    combinedTracks.push(...audioStream.getAudioTracks());
+  }
+  const finalStream = new MediaStream(combinedTracks);
+
+  const recorder = new MediaRecorder(finalStream, { mimeType: "video/webm" });
+  const chunks = [];
+
+  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const audioEl = document.getElementById("onlineVideoAudio");
+    if (audioEl) audioEl.pause();
+
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Shubh-Nimantran-3D-Video.webm";
+    a.click();
+
+    btn.disabled = false;
+    btn.textContent = "⬇️ गाने सहित वीडियो डाउनलोड करें";
+    statusEl.textContent = "✅ गाने सहित 3D वीडियो आपके फोन/कंप्यूटर में सेव हो गया है!";
+  };
+
+  recorder.start();
+  setTimeout(() => { recorder.stop(); }, VIDEO_DURATION + 200);
+}
+</script>
+async function open3DVideoGenerator() {
+  const modal = document.getElementById("video3DModal");
+  const statusEl = document.getElementById("video3DStatus");
+  modal.style.display = "flex";
+  statusEl.textContent = "⏳ आपके कार्ड से 3D एडिट तैयार हो रहा है...";
+
+  if (!selectedSongUrl) {
+    searchOnlineSongs("Bollywood Wedding Songs");
+  }
+
+  const cardElement = document.getElementById("invitation-card") || document.querySelector("[class*='card-style-']:not(.mini-card-btn)");
+
+  if (cardElement && typeof html2canvas !== "undefined") {
+    try {
+      const canvasSnap = await html2canvas(cardElement, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: null
+      });
+      capturedCardImage = canvasSnap;
+      replay3DVideo();
+    } catch (err) {
+      statusEl.textContent = "⚠️ कार्ड कैप्चर करने में समस्या आई।";
+    }
+  } else {
+    statusEl.textContent = "⚠️ कार्ड प्रीव्यू नहीं मिला।";
+  }
+}
+
+function close3DVideoModal() {
+  document.getElementById("video3DModal").style.display = "none";
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  const audioEl = document.getElementById("onlineVideoAudio");
+  if (audioEl) audioEl.pause();
+}
+
+function getCardDateText() {
+  const dateInput = document.getElementById("eventDate");
+  if (dateInput && dateInput.value) {
+    const val = dateInput.value.trim();
+    const parts = val.split(" ");
+    if (parts.length >= 2) {
+      return { day: parts[0], monthYear: parts.slice(1).join(" ") };
+    }
+    return { day: "शुभ", monthYear: val };
   }
   return { day: "शुभ", monthYear: "मांगलिक अवसर" };
 }
