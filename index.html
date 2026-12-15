@@ -2104,54 +2104,146 @@ sc.src = "https://" + apiHost + "/search?term=" + encodeURIComponent(term) + "&m
 
     };
 
-  // 2. कार्ड की फोटो बिना एरर के कैप्चर करना + Fallback कार्ड बनाना
-  window.open3DVideoGenerator = async function() {
+   // 2. कार्ड की फोटो तैयार करना और तुरंत 3D वीडियो चलाना
+  window.open3DVideoGenerator = function() {
     var modal = document.getElementById("video3DModal");
     if (modal) {
       modal.style.display = "flex";
       modal.style.zIndex = "99999999";
     }
     var st = document.getElementById("video3DStatus");
-    if (st) st.textContent = "⏳ आपके कार्ड से 3D वीडियो तैयार हो रहा है...";
+    if (st) st.textContent = "🎬 3D एडिट चल रहा है...";
 
-    window.searchOnlineSongs("Bollywood Wedding");
+    if (!selectedSongUrl) {
+      window.searchOnlineSongs("Bollywood Wedding");
+    }
 
-    var cardEl = document.getElementById("invitation-card");
-    if (cardEl && typeof html2canvas !== "undefined") {
-      try {
-        capturedCardImage = await html2canvas(cardEl, {
-          scale: 1.2,
-          useCORS: false,
-          allowTaint: true,
-          logging: false,
-          backgroundColor: "#fffdf7"
-        });
-      } catch (e) {
-        console.log("Fallback card draw");
+    // कार्ड के असली टेक्स्ट से तुरंत HD 3D कार्ड इमेज बनाना (कभी नहीं अटकेगा)
+    var off = document.createElement('canvas');
+    off.width = 450; off.height = 680;
+    var octx = off.getContext('2d');
+
+    var grad = octx.createLinearGradient(0, 0, 0, 680);
+    grad.addColorStop(0, "#fff8eb");
+    grad.addColorStop(1, "#f3dec0");
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, 450, 680);
+
+    octx.strokeStyle = "#d4af37"; octx.lineWidth = 14; octx.strokeRect(14, 14, 422, 652);
+    octx.strokeStyle = "#800020"; octx.lineWidth = 3; octx.strokeRect(26, 26, 398, 628);
+
+    octx.fillStyle = "#800020"; octx.font = "bold 22px serif"; octx.textAlign = "center";
+    octx.fillText("॥ श्री गणेशाय नमः ॥", 225, 75);
+
+    var title = (document.querySelector(".card-event-title") || {}).innerText || "शुभ निमंत्रण";
+    var names = (document.querySelector(".couple-names") || {}).innerText || "सादर आमंत्रण";
+    var msg = (document.querySelector(".card-message") || {}).innerText || "आपकी गरिमामयी उपस्थिति प्रार्थनीय है।";
+    var details = (document.querySelector(".details-box") || {}).innerText || "";
+
+    octx.fillStyle = "#5c0a18"; octx.font = "bold 34px serif";
+    octx.fillText(title, 225, 145);
+
+    octx.fillStyle = "#b71c1c"; octx.font = "bold 36px serif";
+    var nameLines = names.split("\n");
+    nameLines.forEach(function(line, idx) {
+      octx.fillText(line.trim(), 225, 225 + (idx * 44));
+    });
+
+    octx.fillStyle = "#3e2723"; octx.font = "18px serif";
+    var words = msg.split(" "), lineStr = "", yPos = 340;
+    for (var n = 0; n < words.length; n++) {
+      var testLine = lineStr + words[n] + " ";
+      if (octx.measureText(testLine).width > 360 && n > 0) {
+        octx.fillText(lineStr, 225, yPos);
+        lineStr = words[n] + " ";
+        yPos += 26;
+      } else {
+        lineStr = testLine;
       }
     }
+    octx.fillText(lineStr, 225, yPos);
 
-    // यदि फिर भी फोटो न बने, तो कार्ड के टेक्स्ट से सीधे सुंदर इमेज बनाना
-    if (!capturedCardImage) {
-      var off = document.createElement('canvas');
-      off.width = 450; off.height = 650;
-      var octx = off.getContext('2d');
-      octx.fillStyle = "#5c0a18"; octx.fillRect(0,0,450,650);
-      octx.strokeStyle = "#ffd700"; octx.lineWidth = 10; octx.strokeRect(15,15,420,620);
-      octx.fillStyle = "#ffd700"; octx.font = "bold 28px serif"; octx.textAlign = "center";
-      octx.fillText("॥ शुभ निमंत्रण ॥", 225, 90);
-      var title = (document.getElementById("cardEventTitle") || {}).innerText || "मांगलिक कार्यक्रम";
-      var names = (document.querySelector(".couple-names") || {}).innerText || "सादर आमंत्रण";
-      octx.fillStyle = "#ffffff"; octx.font = "bold 32px serif";
-      octx.fillText(title, 225, 220);
-      octx.fillText(names.replace(/\n/g, " "), 225, 320);
-      capturedCardImage = off;
-    }
+    octx.fillStyle = "#5c0a18"; octx.font = "bold 19px serif";
+    var detLines = details.split("\n");
+    detLines.forEach(function(dl, i) {
+      if (dl.trim()) octx.fillText(dl.trim(), 225, 480 + (i * 30));
+    });
 
-    if (typeof replay3DVideo === 'function') replay3DVideo();
+    capturedCardImage = off;
+    window.replay3DVideo();
   };
 
-  // 3. बटन क्लिक जोड़ना
+  // 3. प्रीमियम 3D सिनेमैटिक एनिमेशन चलाना
+  window.replay3DVideo = function(isRec) {
+    var canvas = document.getElementById("video3DCanvas");
+    if (!canvas) return;
+    canvas.width = 540;
+    canvas.height = 960;
+    var ctx = canvas.getContext("2d");
+    var startTime = performance.now();
+    var duration = 10000;
+    var pts = Array.from({ length: 45 }, function() {
+      return { x: Math.random() * 540, y: Math.random() * 960, r: Math.random() * 3 + 1.5, s: Math.random() * 1.8 + 0.7 };
+    });
+
+    if (window.animFrameId) cancelAnimationFrame(window.animFrameId);
+
+    function drawFrame(now) {
+      var el = now - startTime;
+      var bg = ctx.createRadialGradient(270, 480, 40, 270, 480, 620);
+      bg.addColorStop(0, "#5c0a18");
+      bg.addColorStop(1, "#120003");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 540, 960);
+
+      // सुनहरे चमकते सितारे
+      pts.forEach(function(p) {
+        p.y -= p.s;
+        if (p.y < 0) p.y = 960;
+        ctx.fillStyle = "rgba(255, 215, 0, " + (0.4 + Math.sin(el * 0.006 + p.x) * 0.45) + ")";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 3D ज़ूम और झुकाव (Perspective Tilt) एनिमेशन
+      var scale = 0.88 + Math.sin(el * 0.0022) * 0.11;
+      var angle = Math.sin(el * 0.0018) * 0.07;
+      var skewX = Math.cos(el * 0.0018) * 0.11;
+
+      ctx.save();
+      ctx.translate(270, 465);
+      ctx.rotate(angle);
+      ctx.transform(scale, skewX, 0, scale, 0, 0);
+
+      if (capturedCardImage) {
+        var w = 410, h = 620;
+        ctx.shadowColor = "rgba(0,0,0,0.9)";
+        ctx.shadowBlur = 40;
+        ctx.shadowOffsetX = 12;
+        ctx.shadowOffsetY = 20;
+        ctx.drawImage(capturedCardImage, -w / 2, -h / 2, w, h);
+      }
+      ctx.restore();
+
+      ctx.fillStyle = "#ffd700";
+      ctx.font = "bold 26px serif";
+      ctx.textAlign = "center";
+      ctx.fillText("✨ सादर आमंत्रण ✨", 270, 75);
+      ctx.font = "bold 22px serif";
+      ctx.fillText("आपकी उपस्थिति प्रार्थनीय है 🙏", 270, 910);
+
+      if (el < duration) {
+        window.animFrameId = requestAnimationFrame(drawFrame);
+      } else {
+        var st = document.getElementById("video3DStatus");
+        if (st && !isRec) st.textContent = "✅ 3D वीडियो तैयार है! नीचे से डाउनलोड करें।";
+      }
+    }
+    window.animFrameId = requestAnimationFrame(drawFrame);
+  };
+
+  // 4. 3D वीडियो बटन पर क्लिक जोड़ना
   document.querySelectorAll('button').forEach(function(btn) {
     if (btn.innerText.includes('3D वीडियो')) {
       btn.style.pointerEvents = 'auto';
@@ -2163,8 +2255,73 @@ sc.src = "https://" + apiHost + "/search?term=" + encodeURIComponent(term) + "&m
       };
     }
   });
+      // 5. (X) बंद करने वाला बटन, दोबारा देखें और वीडियो डाउनलोड बटन को 100% चालू करना
+  window.close3DVideoModal = function() {
+    var modal = document.getElementById("video3DModal");
+    if (modal) modal.style.display = "none";
+    if (window.animFrameId) cancelAnimationFrame(window.animFrameId);
+    var a = document.getElementById("onlineVideoAudio");
+    if (a) { a.pause(); a.currentTime = 0; }
+  };
+
+  window.download3DVideoFile = function() {
+    var canvas = document.getElementById("video3DCanvas");
+    var statusEl = document.getElementById("video3DStatus");
+    if (!canvas) return alert("वीडियो स्क्रीन नहीं मिली!");
+
+    if (statusEl) statusEl.textContent = "⏳ वीडियो रिकॉर्ड हो रहा है (10 सेकंड रुकें)...";
+    window.replay3DVideo(true);
+
+    try {
+      var stream = canvas.captureStream(30);
+      var a = document.getElementById("onlineVideoAudio");
+      if (a && a.captureStream) {
+        var aStream = a.captureStream();
+        if (aStream && aStream.getAudioTracks().length > 0) {
+          stream.addTrack(aStream.getAudioTracks()[0]);
+        }
+      }
+      var chunks = [];
+      var recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = function(e) { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = function() {
+        var blob = new Blob(chunks, { type: "video/webm" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "Shubh-Nimantran-3D-Card.webm";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        if (statusEl) statusEl.textContent = "✅ वीडियो डाउनलोड हो गया है!";
+      };
+      recorder.start();
+      setTimeout(function() {
+        if (recorder.state !== "inactive") recorder.stop();
+      }, 10000);
+    } catch (err) {
+      if (statusEl) statusEl.textContent = "⚠️ इस ब्राउज़र में सीधी वीडियो रिकॉर्डिंग समर्थित नहीं है।";
+    }
+  };
+
+  // पॉप-अप के अंदर के सभी बटनों को सीधे जोड़ना
+  var modalEl = document.getElementById("video3DModal");
+  if (modalEl) {
+    modalEl.querySelectorAll("button").forEach(function(b) {
+      var txt = b.innerText.trim();
+      if (txt === "✕" || txt === "X" || txt === "×" || b.style.background.includes("ff1744") || b.style.backgroundColor === "rgb(255, 23, 68)") {
+        b.onclick = function(e) { e.preventDefault(); window.close3DVideoModal(); };
+      } else if (txt.includes("दोबारा")) {
+        b.onclick = function(e) { e.preventDefault(); window.replay3DVideo(); };
+      } else if (txt.includes("डाउनलोड")) {
+        b.onclick = function(e) { e.preventDefault(); window.download3DVideoFile(); };
+      }
+    });
+  }
+
 });
 </script>
+
 
 </body>
 </html>
