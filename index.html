@@ -1785,28 +1785,47 @@
 
 
 <!-- =========================================================
-     3D CINEMATIC VIDEO CARD GENERATOR (OPTIONAL 4TH BUTTON)
+     3D VIDEO CARD GENERATOR WITH ONLINE MUSIC (SPOTIFY/SNAPCHAT STYLE)
      ========================================================= -->
-<div id="video3DModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.92); z-index:99999; flex-direction:column; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
-  <div style="background:#1c0408; border:2px solid #ffd700; border-radius:18px; padding:16px; max-width:420px; width:100%; text-align:center; box-shadow:0 15px 40px rgba(255,215,0,0.3); position:relative;">
-    <button onclick="close3DVideoModal()" style="position:absolute; top:10px; right:12px; background:#b71c1c; color:#fff; border:none; border-radius:50%; width:32px; height:32px; font-size:18px; font-weight:bold; cursor:pointer;">✕</button>
+<div id="video3DModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.93); z-index:99999; flex-direction:column; align-items:center; justify-content:center; padding:10px; box-sizing:border-box; overflow-y:auto;">
+  <div style="background:#1c0408; border:2px solid #ffd700; border-radius:18px; padding:14px; max-width:440px; width:100%; text-align:center; box-shadow:0 15px 40px rgba(255,215,0,0.3); position:relative;">
+    <button onclick="close3DVideoModal()" style="position:absolute; top:10px; right:12px; background:#b71c1c; color:#fff; border:none; border-radius:50%; width:30px; height:30px; font-size:16px; font-weight:bold; cursor:pointer;">✕</button>
     
-    <h3 style="color:#ffd700; margin:0 0 10px 0; font-size:18px;">✨ 3D सिनेमैटिक वीडियो कार्ड ✨</h3>
+    <h3 style="color:#ffd700; margin:0 0 8px 0; font-size:17px;">✨ 3D सिनेमैटिक वीडियो कार्ड ✨</h3>
+
+    <!-- Snapchat / Spotify जैसा ऑनलाइन गाना सर्च बॉक्स -->
+    <div style="background:rgba(255,215,0,0.08); border:1px solid rgba(255,215,0,0.4); border-radius:12px; padding:8px; margin-bottom:8px; text-align:left;">
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="onlineSongQuery" placeholder="🔍 गाना खोजें (जैसे: Din Shagna Da, Vivah)..." onkeyup="if(event.key==='Enter') searchOnlineSongs()" style="flex:1; padding:7px 10px; border-radius:8px; border:1px solid #ffd700; background:#2b050c; color:#fff; font-size:13px; outline:none;">
+        <button type="button" onclick="searchOnlineSongs()" style="background:#ffd700; color:#3b0000; border:none; border-radius:8px; padding:0 12px; font-weight:bold; cursor:pointer; font-size:13px;">खोजें</button>
+      </div>
+
+      <!-- गानों की स्क्रॉल करने योग्य लिस्ट -->
+      <div id="onlineSongResults" style="max-height:105px; overflow-y:auto; margin-top:6px; display:flex; flex-direction:column; gap:5px;">
+        <div style="color:#ffeb99; font-size:12px; text-align:center; padding:6px;">🎵 गाने लोड हो रहे हैं...</div>
+      </div>
+
+      <div id="selectedSongBanner" style="margin-top:5px; font-size:12px; color:#64ffda; font-weight:bold;">
+        🎶 चुना गया गाना: कोई नहीं (नीचे से चुनें)
+      </div>
+    </div>
     
     <!-- 9:16 Reels / WhatsApp Status Canvas -->
-    <canvas id="video3DCanvas" width="540" height="960" style="width:100%; max-height:62vh; object-fit:contain; border:2px solid #ffd700; border-radius:12px; background:#0d0003;"></canvas>
+    <canvas id="video3DCanvas" width="540" height="960" style="width:100%; max-height:46vh; object-fit:contain; border:2px solid #ffd700; border-radius:12px; background:#0d0003;"></canvas>
     
-    <div id="video3DStatus" style="color:#ffeb99; font-size:13px; margin:8px 0;">आपका 3D वीडियो तैयार हो रहा है...</div>
+    <div id="video3DStatus" style="color:#ffeb99; font-size:12px; margin:6px 0;">आपका 3D वीडियो तैयार हो रहा है...</div>
     
-    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
-      <button onclick="replay3DVideo()" style="background:#333; color:#ffd700; border:1px solid #ffd700; padding:10px 16px; border-radius:10px; font-weight:bold; cursor:pointer;">🔄 दोबारा देखें</button>
-      <button id="download3DVidBtn" onclick="download3DVideoFile()" style="background:linear-gradient(135deg, #ffd700, #ff9900); color:#3b0000; border:none; padding:10px 18px; border-radius:10px; font-weight:bold; cursor:pointer;">⬇️ वीडियो डाउनलोड करें</button>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:5px;">
+      <button onclick="replay3DVideo()" style="background:#333; color:#ffd700; border:1px solid #ffd700; padding:8px 14px; border-radius:10px; font-weight:bold; font-size:13px; cursor:pointer;">🔄 दोबारा देखें</button>
+      <button id="download3DVidBtn" onclick="download3DVideoFile()" style="background:linear-gradient(135deg, #ffd700, #ff9900); color:#3b0000; border:none; padding:8px 15px; border-radius:10px; font-weight:bold; font-size:13px; cursor:pointer;">⬇️ गाने सहित वीडियो डाउनलोड करें</button>
     </div>
   </div>
 </div>
 
+<audio id="onlineVideoAudio" crossorigin="anonymous" loop style="display:none;"></audio>
+
 <script>
-// 1. अपने आप "PDF / प्रिंट" बटन के ठीक बगल में चौथा "🎬 3D वीडियो बनाएं" बटन जोड़ना
+// 1. "PDF / प्रिंट" बटन के ठीक बगल में चौथा "🎬 3D वीडियो बनाएं" बटन जोड़ना
 window.addEventListener("DOMContentLoaded", function () {
   const allButtons = Array.from(document.querySelectorAll("button"));
   const pdfBtn = allButtons.find(b => b.textContent.includes("PDF") || b.textContent.includes("प्रिंट"));
@@ -1814,7 +1833,7 @@ window.addEventListener("DOMContentLoaded", function () {
   if (pdfBtn && pdfBtn.parentElement) {
     const videoBtn = document.createElement("button");
     videoBtn.type = "button";
-    videoBtn.className = pdfBtn.className; // वही साइज और बॉर्डर रेडियस लेगा
+    videoBtn.className = pdfBtn.className;
     videoBtn.style.cssText = pdfBtn.style.cssText;
     videoBtn.style.background = "linear-gradient(135deg, #6a00f4, #a100f2)";
     videoBtn.style.color = "#ffffff";
@@ -1829,16 +1848,96 @@ window.addEventListener("DOMContentLoaded", function () {
 let capturedCardImage = null;
 let animFrameId = null;
 let videoStartTime = null;
-const VIDEO_DURATION = 10000; // 10 सेकंड का सिनेमैटिक एडिट
+const VIDEO_DURATION = 10000;
 
-// 2. असली कार्ड की हाई-क्वालिटी इमेज कैप्चर करके 3D वीडियो खोलना
+let selectedSongUrl = "";
+let selectedSongTitle = "कोई नहीं";
+let audioCtx = null;
+let audioDest = null;
+let mediaElemSource = null;
+
+// 2. इंटरनेट से गाने सर्च करना
+async function searchOnlineSongs(defaultTerm) {
+  const queryInput = document.getElementById("onlineSongQuery");
+  const term = (defaultTerm || queryInput.value || "Hindi Wedding Songs").trim();
+  const listBox = document.getElementById("onlineSongResults");
+  listBox.innerHTML = `<div style="color:#ffeb99; font-size:12px; text-align:center; padding:6px;">⏳ "${term}" के गाने खोजे जा रहे हैं...</div>`;
+
+  try {
+       const apiUrl = "https://itunes.apple.com/search?term=" + encodeURIComponent(term) + "&media=music&entity=song&country=IN&limit=12";
+
+    const res = await fetch(apiUrl);
+    const data = await res.json();
+
+    if (!data.results || data.results.length === 0) {
+      listBox.innerHTML = `<div style="color:#ff8a80; font-size:12px; text-align:center; padding:6px;">कोई गाना नहीं मिला, दूसरा नाम लिखकर खोजें।</div>`;
+      return;
+    }
+
+    listBox.innerHTML = "";
+    data.results.forEach(track => {
+      if (!track.previewUrl) return;
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.07); padding:5px 8px; border-radius:8px; gap:6px;";
+
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:7px; overflow:hidden; flex:1;">
+          <img src="${track.artworkUrl60}" style="width:32px; height:32px; border-radius:6px; object-fit:cover;">
+          <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <div style="color:#fff; font-size:12px; font-weight:bold; overflow:hidden; text-overflow:ellipsis;">${track.trackName}</div>
+            <div style="color:#ccc; font-size:10px; overflow:hidden; text-overflow:ellipsis;">${track.artistName}</div>
+          </div>
+        </div>
+        <button type="button" style="background:#00c853; color:#fff; border:none; border-radius:6px; padding:4px 9px; font-size:11px; font-weight:bold; cursor:pointer; white-space:nowrap;">चुनें ✓</button>
+      `;
+
+      row.querySelector("button").onclick = () => selectOnlineTrack(track.previewUrl, `${track.trackName} - ${track.artistName}`);
+      listBox.appendChild(row);
+    });
+  } catch (e) {
+    listBox.innerHTML = `<div style="color:#ff8a80; font-size:12px; text-align:center; padding:6px;">⚠️ इंटरनेट से गाने लोड नहीं हो पाए।</div>`;
+  }
+}
+
+function selectOnlineTrack(url, title) {
+  selectedSongUrl = url;
+  selectedSongTitle = title;
+  document.getElementById("selectedSongBanner").textContent = `🎶 चुना गया गाना: ${title}`;
+  replay3DVideo();
+}
+
+function setupAudioStreamAndPlay() {
+  const audioEl = document.getElementById("onlineVideoAudio");
+  audioEl.pause();
+  audioEl.currentTime = 0;
+
+  if (!selectedSongUrl) return null;
+
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    audioDest = audioCtx.createMediaStreamDestination();
+    mediaElemSource = audioCtx.createMediaElementSource(audioEl);
+    mediaElemSource.connect(audioDest);
+    mediaElemSource.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+
+  audioEl.src = selectedSongUrl;
+  audioEl.play().catch(() => {});
+  return audioDest.stream;
+}
+
+// 3. पॉपअप खोलना और असली कार्ड की इमेज बनाना
 async function open3DVideoGenerator() {
   const modal = document.getElementById("video3DModal");
   const statusEl = document.getElementById("video3DStatus");
   modal.style.display = "flex";
   statusEl.textContent = "⏳ आपके कार्ड से 3D एडिट तैयार हो रहा है...";
 
-  // आपके कार्ड कंटेनर को ढूंढना
+  if (!selectedSongUrl) {
+    searchOnlineSongs("Bollywood Wedding Songs");
+  }
+
   const cardElement = document.querySelector("#invitationCard, #cardPreview, .invitation-card, [class*='card-style-']:not(.mini-card-btn)");
 
   if (cardElement && typeof html2canvas !== "undefined") {
@@ -1851,7 +1950,7 @@ async function open3DVideoGenerator() {
       capturedCardImage = canvasSnap;
       replay3DVideo();
     } catch (err) {
-      statusEl.textContent = "⚠️ कार्ड कैप्चर करने में समस्या आई, कृपया दोबारा प्रयास करें।";
+      statusEl.textContent = "⚠️ कार्ड कैप्चर करने में समस्या आई।";
     }
   } else {
     statusEl.textContent = "⚠️ कार्ड प्रीव्यू नहीं मिला।";
@@ -1861,26 +1960,23 @@ async function open3DVideoGenerator() {
 function close3DVideoModal() {
   document.getElementById("video3DModal").style.display = "none";
   if (animFrameId) cancelAnimationFrame(animFrameId);
+  const audioEl = document.getElementById("onlineVideoAudio");
+  if (audioEl) audioEl.pause();
 }
 
-// 3. यूज़र द्वारा भरी गई तारीख निकालना (अगर फॉर्म में तारीख भरी है)
 function getCardDateText() {
   const dateInput = document.querySelector("input[type='date'], input[id*='date' i], input[id*='Date']");
   if (dateInput && dateInput.value) {
     const parts = dateInput.value.split("-");
     if (parts.length === 3) {
       const months = ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
-      const day = parts[2];
-      const monthName = months[parseInt(parts[1], 10) - 1] || parts[1];
-      const year = parts[0];
-      return { day: day, monthYear: `${monthName} ${year}` };
+      return { day: parts[2], monthYear: `${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}` };
     }
     return { day: "शुभ", monthYear: dateInput.value };
   }
   return { day: "शुभ", monthYear: "मांगलिक अवसर" };
 }
 
-// सुनहरे चमकते कण (Golden Particles)
 const goldParticles = Array.from({ length: 45 }, () => ({
   x: Math.random() * 540,
   y: Math.random() * 960,
@@ -1907,10 +2003,15 @@ function draw3DPerspectiveCard(ctx, img, x, y, scaleX, scaleY, skewY, angleRad) 
   ctx.restore();
 }
 
-function replay3DVideo() {
+function replay3DVideo(isRecording = false) {
   if (animFrameId) cancelAnimationFrame(animFrameId);
   videoStartTime = null;
-  document.getElementById("video3DStatus").textContent = "🎬 3D एडिट प्रीव्यू चल रहा है...";
+  const audioStream = setupAudioStreamAndPlay();
+
+  if (!isRecording) {
+    document.getElementById("video3DStatus").textContent = "🎬 3D एडिट प्रीव्यू चल रहा है...";
+  }
+
   const canvas = document.getElementById("video3DCanvas");
   const ctx = canvas.getContext("2d");
   const dateInfo = getCardDateText();
@@ -1919,14 +2020,12 @@ function replay3DVideo() {
     if (!videoStartTime) videoStartTime = timestamp;
     const elapsed = timestamp - videoStartTime;
 
-    // शाही डार्क बैकग्राउंड
     const bg = ctx.createRadialGradient(270, 480, 40, 270, 480, 620);
     bg.addColorStop(0, "#4a0010");
     bg.addColorStop(1, "#0d0003");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 540, 960);
 
-    // सुनहरे उड़ते कण
     goldParticles.forEach(p => {
       p.y -= p.speed;
       if (p.y < 0) p.y = 960;
@@ -1936,7 +2035,6 @@ function replay3DVideo() {
       ctx.fill();
     });
 
-    // सीन 1 (0 से 2.8 सेकंड): डेट कैलेंडर इंट्रो (Save The Date)
     if (elapsed < 2800) {
       const p1 = elapsed / 2800;
       const scale = 0.75 + Math.sin(p1 * Math.PI) * 0.3;
@@ -1966,9 +2064,7 @@ function replay3DVideo() {
       ctx.font = "bold 28px serif";
       ctx.fillText(dateInfo.monthYear, 0, 108);
       ctx.restore();
-    }
-    // सीन 2 (2.8 से 5.3 सेकंड): बाएँ 3D एंगल शॉट (Left 3D Tilt & Zoom)
-    else if (elapsed >= 2800 && elapsed < 5300) {
+    } else if (elapsed >= 2800 && elapsed < 5300) {
       const p2 = (elapsed - 2800) / 2500;
       const slideX = 185 + p2 * 85;
       const scale = 0.95 + p2 * 0.14;
@@ -1978,9 +2074,7 @@ function replay3DVideo() {
       ctx.font = "bold 24px serif";
       ctx.textAlign = "center";
       ctx.fillText("॥ सादर आमंत्रण ॥", 270, 895);
-    }
-    // सीन 3 (5.3 से 7.7 सेकंड): दाएँ 3D एंगल से क्लोज़-अप शॉट (Right 3D Tilt)
-    else if (elapsed >= 5300 && elapsed < 7700) {
+    } else if (elapsed >= 5300 && elapsed < 7700) {
       const p3 = (elapsed - 5300) / 2400;
       const slideX = 355 - p3 * 85;
       const scale = 1.05 + p3 * 0.14;
@@ -1990,9 +2084,7 @@ function replay3DVideo() {
       ctx.font = "bold 23px serif";
       ctx.textAlign = "center";
       ctx.fillText("खुशियों के इस पावन अवसर पर", 270, 895);
-    }
-    // सीन 4 (7.7 से 10 सेकंड): फुल कार्ड सीधा सामने (Grand Finale Reveal)
-    else {
+    } else {
       const p4 = Math.min((elapsed - 7700) / 2300, 1);
       const scale = 0.88 + p4 * 0.12;
       draw3DPerspectiveCard(ctx, capturedCardImage, 270, 465, scale, scale, 0, 0);
@@ -2006,14 +2098,18 @@ function replay3DVideo() {
     if (elapsed < VIDEO_DURATION) {
       animFrameId = requestAnimationFrame(step);
     } else {
-      document.getElementById("video3DStatus").textContent = "✅ 3D वीडियो तैयार है! नीचे से डाउनलोड करें।";
+      const audioEl = document.getElementById("onlineVideoAudio");
+      if (audioEl) audioEl.pause();
+      if (!isRecording) {
+        document.getElementById("video3DStatus").textContent = "✅ 3D वीडियो तैयार है! नीचे से डाउनलोड करें।";
+      }
     }
   }
 
   animFrameId = requestAnimationFrame(step);
+  return audioStream;
 }
 
-// 4. असली वीडियो फाइल रिकॉर्ड करके डाउनलोड करना
 function download3DVideoFile() {
   const canvas = document.getElementById("video3DCanvas");
   const statusEl = document.getElementById("video3DStatus");
@@ -2021,13 +2117,25 @@ function download3DVideoFile() {
 
   btn.disabled = true;
   btn.textContent = "⏳ बन रहा है...";
-  statusEl.textContent = "⏳ 10 सेकंड का HD 3D वीडियो रिकॉर्ड हो रहा है, कृपया प्रतीक्षा करें...";
+  statusEl.textContent = "⏳ गाने के साथ 10 सेकंड का 3D वीडियो बन रहा है...";
 
-  const stream = canvas.captureStream(30);
-  const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+  const videoStream = canvas.captureStream(30);
+  const audioStream = replay3DVideo(true);
+
+  const combinedTracks = [...videoStream.getVideoTracks()];
+  if (audioStream && audioStream.getAudioTracks().length > 0) {
+    combinedTracks.push(...audioStream.getAudioTracks());
+  }
+  const finalStream = new MediaStream(combinedTracks);
+
+  const recorder = new MediaRecorder(finalStream, { mimeType: "video/webm" });
   const chunks = [];
+
   recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
   recorder.onstop = () => {
+    const audioEl = document.getElementById("onlineVideoAudio");
+    if (audioEl) audioEl.pause();
+
     const blob = new Blob(chunks, { type: "video/webm" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -2036,16 +2144,14 @@ function download3DVideoFile() {
     a.click();
 
     btn.disabled = false;
-    btn.textContent = "⬇️ वीडियो डाउनलोड करें";
-    statusEl.textContent = "✅ 3D वीडियो आपके फोन/कंप्यूटर में सेव हो गया है!";
+    btn.textContent = "⬇️ गाने सहित वीडियो डाउनलोड करें";
+    statusEl.textContent = "✅ गाने सहित 3D वीडियो आपके फोन/कंप्यूटर में सेव हो गया है!";
   };
 
-  replay3DVideo();
   recorder.start();
   setTimeout(() => { recorder.stop(); }, VIDEO_DURATION + 200);
 }
 </script>
-
 
 </body>
 </html>
