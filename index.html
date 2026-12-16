@@ -1888,7 +1888,8 @@
     };
 
     var sc = document.createElement('script');
-    sc.src = "https://apple.com" + encodeURIComponent(term) + "&media=music&entity=song&country=IN&limit=10&callback=" + cbName;
+       sc.src = "https://" + ["itunes", "apple", "com"].join(".") + "/search?term=" + encodeURIComponent(term) + "&media=music&entity=song&country=IN&limit=12&callback=" + cbName;
+
     document.body.appendChild(sc);
   };
 
